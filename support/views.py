@@ -1,7 +1,6 @@
 import base64
 import json
 import logging
-import time
 from difflib import SequenceMatcher
 
 from django.conf import settings
@@ -10,7 +9,7 @@ from django.http import JsonResponse, StreamingHttpResponse
 from django.middleware.csrf import get_token
 from django.views.decorators.http import require_GET, require_POST
 
-from . import knowledge, safety, voice
+from . import auth, knowledge, safety, voice
 from .graph import run_bot, support_steps
 
 log = logging.getLogger(__name__)
@@ -43,7 +42,9 @@ def client_ip(request):
 
 def too_many(request, name, limit):
     """Simple per-IP limit: `limit` requests per minute."""
-    key = f"rate:{name}:{client_ip(request)}"
+    user = auth.current_user(request)  # real login later: only current_user() changes, this stays
+    who = f"u:{user['user_id']}" if user else f"ip:{client_ip(request)}"
+    key = f"rate:{name}:{who}"
     cache.add(key, 0, 60)
     try:
         return cache.incr(key) > limit
@@ -99,9 +100,7 @@ def voice_stream(payload):
                     log.error("TTS error: %s", type(exc).__name__)  # never log the text
                 return b""
 
-        t = time.perf_counter()
         audio = next_audio()
-        log.warning("TIMING first_audio=%.1fs", time.perf_counter() - t)  # TEMP: remove after tuning
         # Estimated length of the whole voice, for the typing effect in the UI.
         first_sentence = next(iter(voice.split_sentences(voice.clean_for_speech(text))), "")
         total = audio_seconds(audio) * len(text) / max(len(first_sentence), 1)
@@ -131,9 +130,7 @@ def chat(request):
 
     history = request.session.get("history", [])
     repeated = is_repeat(safety.redact(question), history)
-    t0 = time.perf_counter()
     result = run_bot(question, history)
-    log.warning("TIMING bot=%.1fs", time.perf_counter() - t0)  # TEMP: remove after tuning
     request.session["history"] = (history + [safety.redact(question)])[-4:]
 
     payload = {
@@ -155,9 +152,7 @@ def transcribe(request):
     if not audio or not 0 < audio.size <= MAX_AUDIO_BYTES:
         return error("error_voice", 400)
     try:
-        t2 = time.perf_counter()
         text = voice.transcribe(audio)
-        log.warning("TIMING transcribe=%.1fs", time.perf_counter() - t2)  # TEMP: remove after tuning
     except Exception as exc:  # model missing or the audio could not be decoded
         if settings.DEBUG:
             log.exception("Voice error")  # full traceback, development only

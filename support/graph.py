@@ -1,8 +1,8 @@
 """LangGraph flow: safety -> shortcut -> understand -> retrieve -> answer -> verify."""
 import json
 import logging
-import time
 from functools import lru_cache
+from time import monotonic
 from typing import TypedDict
 
 from django.conf import settings
@@ -29,12 +29,13 @@ class State(TypedDict, total=False):
     suggestions: list
     links: list
     exact: dict
+    deadline: float
 
 
 def build_llm(model, temperature=0, **extra):
     # max_retries=0: the backup model is the retry, so a slow call never doubles the wait.
     llm = ChatGroq(model=model, api_key=settings.GROQ_API_KEY, temperature=temperature,
-                   timeout=8, max_retries=0, **extra)
+                   timeout=6, max_retries=0, **extra)
     return llm.bind(response_format={"type": "json_object"})
 
 
@@ -58,13 +59,35 @@ def get_fast_llm():
     return build_llm(model, **extra).with_fallbacks([get_llm()])
 
 
-def ask_json(system, user, fast=False, warm=False):
-    llm = get_fast_llm() if fast else get_llm(0.5 if warm else 0)
-    t = time.perf_counter()
+# Circuit breaker: after BREAKER_FAILS LLM failures in a row, skip the LLM for BREAKER_PAUSE seconds.
+# Per process. While open, run_bot shows the approved FAQ text at once instead of waiting for timeouts.
+BREAKER_FAILS = 3
+BREAKER_PAUSE = 60
+_breaker = {"fails": 0, "open_until": 0.0}
+
+
+def ask_json(*args, **kwargs):
+    if _breaker["open_until"] > monotonic():
+        raise RuntimeError("LLM paused")
     try:
-        result = llm.invoke([SystemMessage(system), HumanMessage(user)])
-    finally:
-        log.warning("TIMING llm fast=%s warm=%s %.1fs", fast, warm, time.perf_counter() - t)  # TEMP: remove after tuning
+        data = _ask_json(*args, **kwargs)
+    except TimeoutError:
+        raise  # our own deadline, not an LLM failure
+    except Exception:
+        _breaker["fails"] += 1
+        if _breaker["fails"] >= BREAKER_FAILS:
+            _breaker.update(fails=0, open_until=monotonic() + BREAKER_PAUSE)
+            log.error("LLM failed %s times in a row; paused for %ss", BREAKER_FAILS, BREAKER_PAUSE)
+        raise
+    _breaker["fails"] = 0
+    return data
+
+
+def _ask_json(system, user, fast=False, warm=False, deadline=None):
+    if deadline is not None and monotonic() > deadline:
+        raise TimeoutError("bot deadline")  # run_bot shows the approved FAQ fallback
+    llm = get_fast_llm() if fast else get_llm(0.5 if warm else 0)
+    result = llm.invoke([SystemMessage(system), HumanMessage(user)])
     return json.loads(result.content)
 
 
@@ -134,6 +157,7 @@ def understand(state):
         system,
         json.dumps({"history": state["history"], "message": state["question"]}),
         fast=True,
+        deadline=state.get("deadline"),
     )
     name = data.get("intent")
     if name not in kb["intents"]:
@@ -179,7 +203,8 @@ def answer(state):
         rules="\n".join(f"- {r}" for r in config["response_rules"]),
         entries=entries,
     )
-    data = ask_json(system, json.dumps({"message": state["question"], "meaning": state["query"]}), warm=True)
+    data = ask_json(system, json.dumps({"message": state["question"], "meaning": state["query"]}),
+                    warm=True, deadline=state.get("deadline"))
     ids = data.get("faq_ids") or []
     by_id = {f["id"]: f for f in state["hits"]}
     used = [by_id[i] for i in dict.fromkeys(ids) if i in by_id]  # the model's order: first = main entry
@@ -202,7 +227,7 @@ def suggest(used):
 def verify(state):
     """Guardrail: check that the draft does not go beyond the JSON entries."""
     system = knowledge.prompt("verify", entries=state["entries"])
-    data = ask_json(system, json.dumps({"answer": state["draft"]}))
+    data = ask_json(system, json.dumps({"answer": state["draft"]}), deadline=state.get("deadline"))
     if data.get("supported") is not True:
         log.warning("Guardrail blocked an answer")
         return answer_failed(state)
@@ -244,7 +269,8 @@ graph = builder.compile()
 def run_bot(question, history):
     clean = safety.redact(question)
     try:
-        return graph.invoke({"question": clean, "history": history})
+        deadline = monotonic() + getattr(settings, "BOT_DEADLINE_SECONDS", 15)
+        return graph.invoke({"question": clean, "history": history, "deadline": deadline})
     except Exception as exc:  # LLM limit, network error or invalid JSON
         if settings.DEBUG:
             log.exception("Bot error")  # full traceback, development only

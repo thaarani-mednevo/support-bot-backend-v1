@@ -88,7 +88,10 @@ def transcribe(upload):
         audio = decode_audio(path)
         if audio.size < SAMPLE_RATE // 2:  # under half a second: nothing to transcribe
             return ""
-        with _lock:
+        if not _lock.acquire(timeout=15):
+            # Too many voice requests at once: fail fast instead of hanging the worker.
+            raise RuntimeError("voice busy")
+        try:
             segments, _info = get_model().transcribe(
                 audio,
                 language="en",  # English only
@@ -98,6 +101,8 @@ def transcribe(upload):
                 initial_prompt=PROMPT,
             )
             return " ".join(s.text.strip() for s in segments).strip()
+        finally:
+            _lock.release()
     finally:
         with contextlib.suppress(OSError):
             os.remove(path)
@@ -109,6 +114,7 @@ def clean_for_speech(text):
     text = re.sub(r"[*_#`>•]", "", text)
     text = re.sub(r"[\U0001F000-\U0001FAFF\u2600-\u27BF]", "", text)  # emojis
     text = re.sub(r"^\s*[-–]\s+", "", text, flags=re.M)  # bullet dashes
+    text = re.sub(r"^\s*\d{1,2}\s*[.)]\s+", "", text, flags=re.M)  # list numbers: "1. " or "2) "
     text = re.sub(r"\s*[;:]\s+", ", ", text)  # "10:30" is untouched: only a colon followed by a space
     text = re.sub(r"\s*\n+\s*", ". ", text)
     return re.sub(r"\s{2,}", " ", text).strip()
@@ -121,12 +127,17 @@ _piper_lock = threading.Lock()  # one synthesis at a time
 @lru_cache(maxsize=1)
 def get_piper():
     """Local Piper voice. None when the package or the model file is missing (edge-tts is used then)."""
+    if getattr(settings, "TTS_ENGINE", "edge") == "edge":
+        return None  # natural neural voice (edge-tts) instead of the local Piper voice
     path = Path(getattr(settings, "PIPER_MODEL", settings.BASE_DIR / "en_US-lessac-medium.onnx"))
     if not path.exists():
         log.warning("Piper model not found at %s; using edge-tts", path)
         return None
     try:
-        from piper_tts import PiperVoice  # lazy: the server starts even if the package is missing
+        try:
+            from piper import PiperVoice  # lazy: the server starts even if the package is missing
+        except ImportError:
+            from piper_tts import PiperVoice
 
         return PiperVoice.load(path)
     except Exception as exc:

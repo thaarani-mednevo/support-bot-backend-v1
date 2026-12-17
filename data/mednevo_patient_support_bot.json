@@ -1258,6 +1258,9 @@
       "question": "What is the symptom checker?",
       "alternate_questions": [
         "Which doctor should I see?",
+        "Which doctor should I see for my symptoms?",
+        "Who should I see for a headache?",
+        "Which specialist should I consult for my symptoms?",
         "I am not sure which specialty to choose",
         "Symptom checker"
       ],
@@ -1756,7 +1759,7 @@
       "offer_human": true
     },
     "medical": {
-      "when": "asks for a diagnosis, which medicine to take, what dose, or treatment advice. Questions about how to add, edit, remove or track medicines in the portal are portal questions, not medical",
+      "when": "asks for a diagnosis, which medicine to take, what dose, or treatment advice. Questions about how to add, edit, remove or track medicines in the portal are portal questions, not medical. Asking which doctor or specialty to see, or how to find a doctor or use the symptom checker, is a portal question, not medical, even when a symptom is mentioned",
       "message": "medical_disclaimer",
       "offer_human": false
     },
