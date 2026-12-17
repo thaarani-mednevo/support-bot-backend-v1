@@ -1,0 +1,270 @@
+openapi: 3.0.3
+info:
+  title: Mednevo Patient Support Bot API
+  version: 1.0.0
+  description: |
+    Django + LangGraph + Groq support bot.
+
+    **CSRF flow:** POST endpoints need the `X-CSRFToken` header.
+    1. Call `GET /support/api/config/` first. It returns `csrf_token` and sets the session/CSRF cookies.
+    2. Send that token in `X-CSRFToken` on every POST.
+    Use the same Postman cookie jar so the session (chat history) is kept.
+
+    **Rate limits (per IP, per minute):** chat 10, ticket 3, transcribe 6. Exceeding returns 429.
+
+servers:
+  - url: http://127.0.0.1:8000
+    description: Local dev (set DJANGO_DEBUG=1 so cookies work over http)
+  - url: https://support.mednevo.com
+    description: Production
+
+tags:
+  - name: Config
+  - name: Chat
+  - name: Ticket
+  - name: Voice
+
+paths:
+  /support/api/config/:
+    get:
+      tags: [Config]
+      summary: UI config, greeting, quick replies and CSRF token
+      description: Call this first. Sets the CSRF cookie and returns `csrf_token`.
+      operationId: getConfig
+      responses:
+        "200":
+          description: Config loaded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConfigResponse"
+
+  /support/api/chat/:
+    post:
+      tags: [Chat]
+      summary: Send a patient message, get the bot reply
+      description: |
+        Flow: safety (regex) -> understand (intent + query rewrite) -> retrieve (BM25) -> answer -> verify (groundedness).
+        If the LLM fails, falls back to the closest FAQ (`kind: search_only`).
+        Session keeps the last 4 user messages. A repeated or near-identical question sets `offer_human: true`.
+      operationId: chat
+      parameters:
+        - $ref: "#/components/parameters/CsrfToken"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChatRequest"
+            examples:
+              tanglish:
+                summary: Tanglish FAQ question
+                value: { message: "reset password epdi panradhu?" }
+              emergency:
+                summary: Emergency (handled without LLM)
+                value: { message: "I have chest pain" }
+              human:
+                summary: Ask for a human
+                value: { message: "I want to talk to a human" }
+              out_of_scope:
+                value: { message: "who won the match" }
+      responses:
+        "200":
+          description: Bot reply
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatResponse"
+              examples:
+                answer:
+                  value:
+                    reply: "Tap Forgot password on the login page..."
+                    kind: answer
+                    offer_human: false
+                    suggestions: ["How do I change my email?"]
+                    links:
+                      - { title: "Open Account & Login", url: "https://patient.mednevo.com/" }
+                repeat:
+                  summary: Same question asked twice
+                  value:
+                    reply: "..."
+                    kind: answer
+                    offer_human: true
+                    suggestions: []
+                    links: []
+        "400":
+          description: Empty message or longer than 1000 characters
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "403":
+          description: CSRF token missing or invalid (call /config/ first)
+        "429":
+          description: Rate limit (10 per minute per IP)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+
+  /support/api/ticket/:
+    post:
+      tags: [Ticket]
+      summary: Create a support ticket (human handoff)
+      operationId: createTicket
+      parameters:
+        - $ref: "#/components/parameters/CsrfToken"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TicketRequest"
+            example:
+              name: Test
+              contact: test@mail.com
+              issue: Payment deducted but appointment not booked
+      responses:
+        "200":
+          description: Ticket created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ticket_id: { type: integer, example: 1 }
+        "400":
+          description: Validation error (missing field or too long)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "403":
+          description: CSRF token missing or invalid
+        "429":
+          description: Rate limit (3 per minute per IP)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+
+  /support/api/transcribe/:
+    post:
+      tags: [Voice]
+      summary: Voice to text (faster-whisper, runs on our server)
+      description: Returns text only. The patient reviews it and then sends it to /chat/.
+      operationId: transcribe
+      parameters:
+        - $ref: "#/components/parameters/CsrfToken"
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [audio]
+              properties:
+                audio:
+                  type: string
+                  format: binary
+                  description: ".webm, .ogg, .mp4, .m4a or .wav. Max 2 MB (about 30 sec)."
+      responses:
+        "200":
+          description: Transcript
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  text: { type: string, maxLength: 1000, example: "how do I book an appointment" }
+        "400":
+          description: Missing audio, empty file or larger than 2 MB
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "403":
+          description: CSRF token missing or invalid
+        "429":
+          description: Rate limit (6 per minute per IP)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "503":
+          description: Whisper model missing or audio could not be decoded
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+
+components:
+  parameters:
+    CsrfToken:
+      name: X-CSRFToken
+      in: header
+      required: true
+      description: "`csrf_token` from GET /support/api/config/. In Postman use {{csrf}}."
+      schema:
+        type: string
+        example: "{{csrf}}"
+
+  schemas:
+    ConfigResponse:
+      type: object
+      properties:
+        greeting: { type: string }
+        quick_replies:
+          type: array
+          items: { type: string }
+          example: ["Book an appointment", "Join my consultation"]
+        ui:
+          type: object
+          additionalProperties: true
+          description: UI labels and error texts from the knowledge base JSON.
+        csrf_token: { type: string }
+
+    ChatRequest:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string
+          minLength: 1
+          maxLength: 1000
+
+    ChatResponse:
+      type: object
+      properties:
+        reply: { type: string }
+        kind:
+          type: string
+          description: |
+            How the reply was produced.
+            `answer` = grounded RAG answer, `search_only` = LLM failed so closest FAQ shown,
+            `fallback` = nothing reliable found, others come from intent or safety rules.
+          enum: [answer, search_only, fallback, emergency, greeting, human, medical, out_of_scope]
+        offer_human:
+          type: boolean
+          description: When true, show the Contact support button.
+        suggestions:
+          type: array
+          description: Related FAQ questions (max 3).
+          items: { type: string }
+        links:
+          type: array
+          description: Buttons to portal pages (max 2).
+          items:
+            type: object
+            properties:
+              title: { type: string }
+              url: { type: string, format: uri }
+
+    TicketRequest:
+      type: object
+      required: [name, contact, issue]
+      properties:
+        name: { type: string, maxLength: 100 }
+        contact:
+          type: string
+          maxLength: 150
+          description: Registered email or phone
+        issue: { type: string, maxLength: 2000 }
+
+    Error:
+      type: object
+      properties:
+        error: { type: string }

@@ -1,0 +1,631 @@
+{
+  "meta": {
+    "name": "Mednevo Doctor Portal Support Knowledge Base",
+    "platform": "Mednevo Doctor Portal",
+    "url": "https://doctor.mednevo.com/",
+    "language": "en",
+    "version": "0.3.0-draft",
+    "last_updated": "2026-12-14",
+    "description": "Question and answer data for the doctor-facing support bot. Draft built from the portal sidebar (Dashboard, Appointments, Patient Record List, Shared Records, Chat, Schedule, Payout, Settings). Entries with needs_review true contain assumed steps and must be checked against the real portal before going live.",
+    "placeholders_to_fill": [
+      "{{SUPPORT_PHONE}}",
+      "{{SUPPORT_HOURS}}"
+    ],
+    "inherits_from_patient_kb": [
+      "prompts",
+      "search",
+      "ui (except the strings overridden below)"
+    ]
+  },
+  "bot_config": {
+    "persona": "Mednevo Doctor Support Assistant",
+    "tone": "Professional, respectful and efficient, like a helpful support colleague. Doctors are busy, so keep answers short and to the point. Polite and calm, apologetic but solution-oriented when something goes wrong. Uses simple clear words, never uses emojis.",
+    "greeting": "Hello, I'm the Mednevo Doctor Support Assistant. I can help with your appointments, schedule, patient records, chat, payouts and account settings. What do you need help with?",
+    "fallback_message": "I'm sorry, I couldn't find a clear answer for that. Could you try asking in a different way? Or I can show you how to reach our support team.",
+    "out_of_scope_message": "I'm sorry, I can only help with the Mednevo Doctor Portal, such as appointments, schedule, patient records, chat, payouts and settings. Is there anything about the portal I can help you with?",
+    "escalation_message": "Of course. You can reach our support team by email:\n- Write to support@mednevo.com.\n- Include your registered contact detail and a short description of the problem.\n- Add a screenshot if possible, and never include passwords, codes or patient details.",
+    "thanks_message": "You're welcome! If you need anything else, I'm right here.",
+    "search_only_intro": "Here's what I found that should help:",
+    "clinical_scope_message": "I'm sorry, I can't help with clinical decisions or advice about a specific patient. I can only help with using the Mednevo Doctor Portal. Is there anything about the portal I can help you with?",
+    "patient_data_message": "For patient privacy, I can't look up or share any patient's details in this chat. Please use the Patient Record List or Shared Records pages in the portal.",
+    "self_harm_message": "I'm really sorry you're going through this, and I'm glad you told me. You don't have to face it alone. Please talk to someone right now: in the US you can call or text 988 at any time. If you are in immediate danger, please call 911.",
+    "response_rules": [
+      "Answer only from this knowledge base. If the question is about the Mednevo Doctor Portal but the answer is not present, use the fallback message.",
+      "If the question is not about the Mednevo Doctor Portal (for example general knowledge, news, coding or other websites), use the out_of_scope_message and do not try to answer it.",
+      "Never give clinical advice, diagnoses, drug doses or treatment suggestions, and never discuss a specific patient's case. Use the clinical_scope_message.",
+      "Never ask the user to share passwords, full card or bank numbers, or one-time codes in the chat. Never ask for or repeat patient names, patient records or other patient identifiers in the chat.",
+      "If an entry has requires_human set to true, offer to connect the user with the support team after answering.",
+      "Start with one short, natural opening that fits the situation. Never start every answer with the same phrase. When there are steps, give them as a short numbered list, one step per line. End with a short next-step line, such as pointing to the button below. Never use emojis.",
+      "Never write URLs yourself. Links are added automatically as buttons below your answer.",
+      "For payout, fee or earning questions, give only the amounts, dates or rules that are in the knowledge base. Never guess or invent an amount or a date."
+    ]
+  },
+  "categories": [
+    {
+      "id": "getting_started",
+      "name": "Getting Started",
+      "description": "What the doctor portal is and how to begin.",
+      "url": "https://doctor.mednevo.com/dashboard"
+    },
+    {
+      "id": "account_login",
+      "name": "Account and Login",
+      "description": "Sign in, onboarding and account access.",
+      "url": "https://doctor.mednevo.com/login"
+    },
+    {
+      "id": "appointments",
+      "name": "Appointments",
+      "description": "Viewing and managing patient appointments.",
+      "url": "https://doctor.mednevo.com/appointments"
+    },
+    {
+      "id": "patient_records",
+      "name": "Patient Records",
+      "description": "Patient Record List and Shared Records.",
+      "url": ""
+    },
+    {
+      "id": "chat",
+      "name": "Chat",
+      "description": "Messaging with patients.",
+      "url": ""
+    },
+    {
+      "id": "schedule",
+      "name": "Schedule",
+      "description": "Managing your availability and time slots.",
+      "url": ""
+    },
+    {
+      "id": "payout",
+      "name": "Payout",
+      "description": "Earnings and payout questions.",
+      "url": ""
+    },
+    {
+      "id": "settings",
+      "name": "Settings",
+      "description": "Profile and account settings.",
+      "url": ""
+    },
+    {
+      "id": "technical_issues",
+      "name": "Technical Issues",
+      "description": "Browser, loading and connection problems.",
+      "url": ""
+    },
+    {
+      "id": "contact_support",
+      "name": "Contact Support",
+      "description": "Reaching a human, feedback and bug reports.",
+      "url": ""
+    }
+  ],
+  "faqs": [
+    {
+      "id": "dfaq_001",
+      "category": "getting_started",
+      "question": "What is the Mednevo Doctor Portal?",
+      "alternate_questions": [
+        "What can I do on this portal?",
+        "Tell me about the doctor portal",
+        "What features are available?"
+      ],
+      "answer": "The Mednevo Doctor Portal is where you manage your telemedicine practice. From the menu you can open your Dashboard, Appointments, Patient Record List, Shared Records, Chat, Schedule, Payout and Settings.",
+      "keywords": [
+        "doctor portal",
+        "overview",
+        "features",
+        "menu",
+        "dashboard"
+      ],
+      "related": [
+        "dfaq_003",
+        "dfaq_005"
+      ],
+      "requires_human": false,
+      "needs_review": false,
+      "url": "https://doctor.mednevo.com/dashboard",
+      "url_title": "Open Dashboard"
+    },
+    {
+      "id": "dfaq_002",
+      "category": "account_login",
+      "question": "I cannot log in to my doctor account.",
+      "alternate_questions": [
+        "Login not working",
+        "Unable to sign in",
+        "Account locked",
+        "Wrong password"
+      ],
+      "answer": "Please check that you are using the correct login details and that Caps Lock is off. Try clearing your browser cache or using a different browser or device. If the problem continues, contact support and share the contact detail linked to your account, but never your password.",
+      "keywords": [
+        "login",
+        "cannot log in",
+        "sign in",
+        "locked",
+        "password"
+      ],
+      "related": [
+        "dfaq_015",
+        "dfaq_016"
+      ],
+      "requires_human": true,
+      "needs_review": true,
+      "url": "https://doctor.mednevo.com/login",
+      "url_title": "Open Login"
+    },
+    {
+      "id": "dfaq_003",
+      "category": "account_login",
+      "question": "How do I complete doctor onboarding?",
+      "alternate_questions": [
+        "New doctor registration",
+        "Set up my doctor profile",
+        "Onboarding steps",
+        "I am a new doctor",
+        "Join Mednevo as a physician",
+        "Physician registration"
+      ],
+      "answer": "New doctors complete onboarding to set up their profile before using the portal. If you get stuck on a step, or your account is waiting for approval, please contact support.",
+      "keywords": [
+        "onboarding",
+        "register",
+        "new doctor",
+        "profile setup",
+        "verification"
+      ],
+      "related": [
+        "dfaq_002",
+        "dfaq_016"
+      ],
+      "requires_human": true,
+      "needs_review": true,
+      "url": "https://doctor.mednevo.com/doctor/onboarding",
+      "url_title": "Doctor onboarding"
+    },
+    {
+      "id": "dfaq_004",
+      "category": "getting_started",
+      "question": "Where can I see an overview of my activity?",
+      "alternate_questions": [
+        "What is on the dashboard?",
+        "Dashboard not loading",
+        "Where is my summary?"
+      ],
+      "answer": "Open **Dashboard** from the menu for an overview of your activity on the portal.",
+      "keywords": [
+        "dashboard",
+        "overview",
+        "summary",
+        "home"
+      ],
+      "related": [
+        "dfaq_001",
+        "dfaq_005"
+      ],
+      "requires_human": false,
+      "needs_review": true,
+      "url": "https://doctor.mednevo.com/dashboard",
+      "url_title": "Open Dashboard"
+    },
+    {
+      "id": "dfaq_005",
+      "category": "appointments",
+      "voice": "Efficient. Short and direct.",
+      "question": "Where can I see my appointments?",
+      "alternate_questions": [
+        "View my consultations",
+        "Upcoming appointments",
+        "Today's appointments",
+        "Appointment list"
+      ],
+      "answer": "1. Open **Appointments** from the menu.\n2. Select an appointment to see its details.\nIf an appointment you expect is missing, check your **Schedule** and contact support if it still does not appear.",
+      "keywords": [
+        "appointments",
+        "consultations",
+        "upcoming",
+        "today",
+        "list"
+      ],
+      "related": [
+        "dfaq_006",
+        "dfaq_007"
+      ],
+      "requires_human": false,
+      "needs_review": true,
+      "url": "https://doctor.mednevo.com/appointments",
+      "url_title": "Open Appointments"
+    },
+    {
+      "id": "dfaq_006",
+      "category": "appointments",
+      "question": "How do I join a consultation with a patient?",
+      "alternate_questions": [
+        "Start video consultation",
+        "Join the call",
+        "Where is the join button?"
+      ],
+      "answer": "1. Open **Appointments** from the menu a few minutes before the consultation.\n2. Select the appointment.\n3. Start or join the consultation and allow camera and microphone access when your browser asks.\nUse a stable internet connection and a quiet place.",
+      "keywords": [
+        "join",
+        "start",
+        "video call",
+        "consultation",
+        "camera",
+        "microphone"
+      ],
+      "related": [
+        "dfaq_005",
+        "dfaq_014"
+      ],
+      "requires_human": false,
+      "needs_review": true,
+      "url": "https://doctor.mednevo.com/appointments",
+      "url_title": "Open Appointments"
+    },
+    {
+      "id": "dfaq_007",
+      "category": "appointments",
+      "question": "My camera or microphone is not working during a consultation.",
+      "alternate_questions": [
+        "Patient cannot hear me",
+        "Camera blocked",
+        "No audio in call"
+      ],
+      "answer": "- Check that your browser has permission to use your camera and microphone (look for the lock or camera icon in the address bar).\n- Make sure no other app is using them and that the correct devices are selected.\n- Refresh the page and rejoin, or try a different browser.\n- If it still fails, contact support right away.",
+      "keywords": [
+        "camera",
+        "microphone",
+        "audio",
+        "permission",
+        "no sound"
+      ],
+      "related": [
+        "dfaq_006",
+        "dfaq_014"
+      ],
+      "requires_human": false,
+      "needs_review": false
+    },
+    {
+      "id": "dfaq_008",
+      "category": "patient_records",
+      "question": "Where can I see my patients' records?",
+      "alternate_questions": [
+        "Patient record list",
+        "Find a patient's report",
+        "View patient history"
+      ],
+      "answer": "Open **Patient Record List** from the menu to see records of your patients. For patient privacy, I can't show or discuss any patient's details in this chat.",
+      "keywords": [
+        "patient records",
+        "record list",
+        "patient history",
+        "reports"
+      ],
+      "related": [
+        "dfaq_009"
+      ],
+      "requires_human": false,
+      "needs_review": true
+    },
+    {
+      "id": "dfaq_009",
+      "category": "patient_records",
+      "question": "What are Shared Records?",
+      "alternate_questions": [
+        "Records shared with me",
+        "Where are reports patients shared?",
+        "Shared Records page"
+      ],
+      "answer": "**Shared Records** is where you can open records that have been shared with you. For patient privacy, I can't show or discuss any patient's details in this chat. If a record you expect is missing, contact support.",
+      "keywords": [
+        "shared records",
+        "shared",
+        "patient shared",
+        "reports"
+      ],
+      "related": [
+        "dfaq_008"
+      ],
+      "requires_human": false,
+      "needs_review": true
+    },
+    {
+      "id": "dfaq_010",
+      "category": "chat",
+      "question": "How do I chat with a patient?",
+      "alternate_questions": [
+        "Message a patient",
+        "Where is the chat?",
+        "Chat not working",
+        "I cannot send messages"
+      ],
+      "answer": "Open **Chat** from the menu to see your conversations and send messages. If messages are not sending, refresh the page and check your internet connection. If it continues, contact support.",
+      "keywords": [
+        "chat",
+        "message",
+        "patient message",
+        "send"
+      ],
+      "related": [
+        "dfaq_014"
+      ],
+      "requires_human": false,
+      "needs_review": true
+    },
+    {
+      "id": "dfaq_011",
+      "category": "schedule",
+      "question": "How do I set or change my availability?",
+      "alternate_questions": [
+        "Add time slots",
+        "Change my working hours",
+        "Block a day off",
+        "Manage my schedule"
+      ],
+      "answer": "Open **Schedule** from the menu to manage your availability. Patients can only book the time slots you make available there. Please update it early so bookings match your real availability.",
+      "keywords": [
+        "schedule",
+        "availability",
+        "slots",
+        "working hours",
+        "time off"
+      ],
+      "related": [
+        "dfaq_012",
+        "dfaq_005"
+      ],
+      "requires_human": false,
+      "needs_review": true
+    },
+    {
+      "id": "dfaq_012",
+      "category": "schedule",
+      "question": "Patients cannot see my time slots.",
+      "alternate_questions": [
+        "No slots showing",
+        "Patients cannot book me",
+        "My slots are missing"
+      ],
+      "answer": "Open **Schedule** and check that you have added available slots for the dates you want. If your slots are set and patients still cannot book you, contact support so the team can check your account.",
+      "keywords": [
+        "slots",
+        "not showing",
+        "cannot book",
+        "availability",
+        "missing"
+      ],
+      "related": [
+        "dfaq_011"
+      ],
+      "requires_human": true,
+      "needs_review": true
+    },
+    {
+      "id": "dfaq_013",
+      "category": "payout",
+      "question": "Where can I see my earnings and payouts?",
+      "alternate_questions": [
+        "Payout status",
+        "When will I get paid?",
+        "Payment history",
+        "My earnings"
+      ],
+      "answer": "Open **Payout** from the menu to see your earnings and payout details. I don't have exact payout dates or amounts, so please check the page or contact support for a specific payment.",
+      "keywords": [
+        "payout",
+        "earnings",
+        "payment",
+        "paid",
+        "money"
+      ],
+      "related": [
+        "dfaq_014",
+        "dfaq_016"
+      ],
+      "requires_human": true,
+      "needs_review": true
+    },
+    {
+      "id": "dfaq_014",
+      "category": "technical_issues",
+      "question": "The page is blank, not loading or shows an error.",
+      "alternate_questions": [
+        "Portal not opening",
+        "Stuck on loading",
+        "Something went wrong"
+      ],
+      "answer": "1. Refresh the page.\n2. Check your internet connection.\n3. Make sure JavaScript is enabled in your browser.\n4. Clear your browser cache and cookies, then try again.\n5. Try a different browser or device.\nIf the issue continues, contact support with a screenshot, the time it happened and the browser you used.",
+      "keywords": [
+        "blank page",
+        "not loading",
+        "error",
+        "bug",
+        "javascript"
+      ],
+      "related": [
+        "dfaq_016"
+      ],
+      "requires_human": false,
+      "needs_review": false
+    },
+    {
+      "id": "dfaq_015",
+      "category": "settings",
+      "question": "How do I update my profile or account details?",
+      "alternate_questions": [
+        "Change my phone number",
+        "Edit my name",
+        "Update my profile",
+        "Change my password"
+      ],
+      "answer": "Open **Settings** from the menu to update your profile and account details. If you cannot change a detail such as a verified contact number, contact support for help.",
+      "keywords": [
+        "settings",
+        "profile",
+        "update",
+        "edit",
+        "account"
+      ],
+      "related": [
+        "dfaq_002"
+      ],
+      "requires_human": false,
+      "needs_review": true
+    },
+    {
+      "id": "dfaq_016",
+      "category": "contact_support",
+      "question": "How can I contact Mednevo support?",
+      "alternate_questions": [
+        "Support email",
+        "Customer care",
+        "Talk to a human",
+        "Report a bug"
+      ],
+      "answer": "You can reach our support team at support@mednevo.com. Please include your registered contact detail and a short description of the problem, and a screenshot if possible. Never share your password or verification codes, and never include patient details.",
+      "keywords": [
+        "contact",
+        "support",
+        "email",
+        "human agent",
+        "bug",
+        "feedback"
+      ],
+      "related": [
+        "dfaq_014"
+      ],
+      "requires_human": true,
+      "needs_review": false
+    },
+    {
+      "id": "dfaq_017",
+      "category": "appointments",
+      "voice": "Efficient. Short and direct.",
+      "needs_review": true,
+      "question": "How do I cancel or reschedule an appointment with a patient?",
+      "alternate_questions": [
+        "Cancel my schedule with a patient",
+        "I cannot attend a consultation",
+        "Change an appointment time",
+        "Cancel a booking"
+      ],
+      "answer": "1. Open **Appointments** from the menu.\n2. Select the appointment you want to change.\n3. Choose the cancel or reschedule option and follow the steps on screen.\nIf you cannot find that option, or the appointment cannot be changed, please contact support.",
+      "keywords": [
+        "cancel",
+        "reschedule",
+        "change appointment",
+        "cannot attend",
+        "patient appointment"
+      ],
+      "related": [
+        "dfaq_005",
+        "dfaq_011",
+        "dfaq_016"
+      ],
+      "requires_human": false,
+      "url": "https://doctor.mednevo.com/appointments",
+      "url_title": "Open Appointments"
+    },
+    {
+      "id": "dfaq_018",
+      "category": "getting_started",
+      "needs_review": true,
+      "question": "What is Mednevo and how is the Doctor Portal different from the Patient Portal?",
+      "alternate_questions": [
+        "Tell me about Mednevo",
+        "What does Mednevo do?",
+        "Is there a patient portal?",
+        "How do patients find me?"
+      ],
+      "answer": "Mednevo is a physician marketplace that helps patients find and connect with independent physicians for virtual care. As a physician you use the Doctor Portal to manage your appointments, patient records, chat, schedule and payouts. Patients use a separate Patient Portal to find physicians and book visits.",
+      "keywords": [
+        "mednevo",
+        "about",
+        "marketplace",
+        "patient portal",
+        "doctor portal",
+        "physicians"
+      ],
+      "related": [
+        "dfaq_001",
+        "dfaq_003"
+      ],
+      "requires_human": false
+    }
+  ],
+  "quick_replies": [
+    "View my appointments",
+    "Manage my schedule",
+    "Where are patient records?",
+    "Payout details",
+    "Login problem",
+    "Talk to support"
+  ],
+  "intents": {
+    "self_harm": {
+      "when": "any sign of self-harm, suicide or not wanting to live",
+      "message": "self_harm_message",
+      "offer_human": false
+    },
+    "greeting": {
+      "when": "only a hello",
+      "message": "greeting",
+      "offer_human": false
+    },
+    "thanks": {
+      "when": "only thanks or goodbye",
+      "message": "thanks_message",
+      "offer_human": false
+    },
+    "human": {
+      "when": "asks for a human or support agent, or asks to raise, create, open or file a support ticket, complaint or request",
+      "message": "escalation_message",
+      "offer_human": true
+    },
+    "clinical": {
+      "when": "asks for clinical advice, a diagnosis, a drug dose or treatment decision, or about a specific patient's case. Questions about how to use portal pages are portal questions, not clinical",
+      "message": "clinical_scope_message",
+      "offer_human": false
+    },
+    "portal": {
+      "when": "about using the doctor portal, any of the portal topics",
+      "message": null,
+      "offer_human": false
+    },
+    "out_of_scope": {
+      "when": "anything else",
+      "message": "out_of_scope_message",
+      "offer_human": false
+    }
+  },
+  "safety": {
+    "emergency_patterns": [],
+    "ticket_patterns": [
+      "(raise|create|open|file|submit|log|make)\\s+(a\\s+|an\\s+|my\\s+)?(support\\s+)?(ticket|complaint)",
+      "support\\s+ticket",
+      "(connect|talk|speak)\\s+(to|with)\\s+(the\\s+|a\\s+|your\\s+)?(support|agent|human|team|someone)"
+    ],
+    "self_harm_patterns": [
+      "suicid",
+      "kill\\s*myself",
+      "end\\s*my\\s*life",
+      "(want\\s*to|wanna)\\s*die",
+      "self[\\s-]*harm",
+      "hurt(ing)?\\s*myself",
+      "don['’]?t\\s*want\\s*to\\s*live"
+    ]
+  },
+  "ui": {
+    "title": "Mednevo Doctor Assistant",
+    "subtitle": "Automated support bot",
+    "note": "Support bot for the doctor portal. Never share passwords, OTPs or patient details here.",
+    "placeholder": "Type your question",
+    "portal_url": "https://doctor.mednevo.com/",
+    "portal_title": "Mednevo Doctor Portal | Telemedicine & Patient Management",
+    "portal_caption": "Open the portal"
+  }
+}

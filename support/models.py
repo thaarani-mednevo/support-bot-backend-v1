@@ -1,0 +1,1 @@
+# No local models to register: support tickets live in the main backend.

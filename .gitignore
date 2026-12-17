@@ -1,0 +1,27 @@
+
+__pycache__/
+*.py[cod]
+venv/
+env/
+.venv/
+
+.env
+.env.*
+!.env.example
+
+.vscode/
+.idea/
+
+*.log
+db.sqlite3
+media/
+staticfiles/
+.pytest_cache/
+.coverage
+
+
+# Large / generated files
+*.onnx
+*.wav
+*.mp3
+tts_cache/

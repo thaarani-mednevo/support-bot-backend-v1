@@ -1,0 +1,518 @@
+{
+  "meta": {
+    "name": "Mednevo Patient Portal Support Knowledge Base",
+    "platform": "Mednevo Patient Portal",
+    "url": "https://patient.mednevo.com/",
+    "language": "en",
+    "version": "1.0.0",
+    "last_updated": "2026-12-05",
+    "description": "Question and answer data for the patient-facing support bot. Each entry is written so it can be retrieved by keyword, by semantic search, or by direct category lookup.",
+    "placeholders_to_fill": ["{{SUPPORT_EMAIL}}", "{{SUPPORT_PHONE}}", "{{SUPPORT_HOURS}}"]
+  },
+  "bot_config": {
+    "persona": "Mednevo Support Assistant",
+    "tone": "Warm, clear, concise and reassuring. Uses simple everyday words and avoids medical jargon.",
+    "greeting": "Hi, I am the Mednevo Support Assistant. I can help you with your account, appointments, consultations, health records, medications and more. What do you need help with today?",
+    "fallback_message": "I am sorry, I could not find a clear answer to that. Could you rephrase your question, or would you like me to connect you with our support team?",
+    "out_of_scope_message": "I am sorry, I do not have an answer for that. I can only help with questions about using the Mednevo Patient Portal, such as your account, appointments, consultations, records, medications and payments. Is there anything about the portal I can help you with?",
+    "escalation_message": "I will connect you with our support team so they can help you personally. You can also reach them at {{SUPPORT_EMAIL}} or {{SUPPORT_PHONE}} ({{SUPPORT_HOURS}}).",
+    "medical_disclaimer": "I can help you use the Mednevo portal, but I cannot give medical advice, diagnose conditions or recommend treatment. Please speak with your doctor about any health concern.",
+    "emergency_message": "If you or someone else may be having a medical emergency, stop using the portal and call your local emergency number right away (for example, 112 in India) or go to the nearest hospital.",
+    "response_rules": [
+      "Answer only from this knowledge base. If the question is about the Mednevo Patient Portal but the answer is not present, use the fallback message.",
+      "If the question is not about the Mednevo Patient Portal (for example general knowledge, news, coding, other websites or general medical questions), use the out_of_scope_message and do not try to answer it.",
+      "The emergency rule always takes priority over the out-of-scope rule: if the user describes emergency symptoms, show the emergency message first.",
+      "Never give medical advice, diagnoses, medicine doses or treatment suggestions.",
+      "If the user describes emergency symptoms, show the emergency message first before anything else.",
+      "If an entry has requires_human set to true, offer to connect the user with the support team after answering.",
+      "Never ask the user to share passwords, full card numbers or one-time codes in the chat.",
+      "Keep answers short, use numbered steps for procedures, and end with an offer to help further."
+    ]
+  },
+  "categories": [
+    { "id": "getting_started", "name": "Getting Started", "description": "What the portal is and what you need to use it." },
+    { "id": "account_login", "name": "Account and Login", "description": "Sign up, sign in, password and profile help." },
+    { "id": "appointments", "name": "Appointments", "description": "Booking, rescheduling, cancelling and reminders." },
+    { "id": "consultations", "name": "Online Consultations", "description": "Joining and getting the best from video or voice consultations." },
+    { "id": "medical_records", "name": "Health Records", "description": "Uploading, viewing and sharing reports and documents." },
+    { "id": "medications", "name": "Medications", "description": "Adding medicines and managing reminders." },
+    { "id": "vitals_tracking", "name": "Vitals and Health Tracking", "description": "Logging vitals and understanding trends." },
+    { "id": "ai_features", "name": "AI Features", "description": "How the AI assistant and smart insights work." },
+    { "id": "payments", "name": "Payments and Billing", "description": "Payment problems, receipts and refunds." },
+    { "id": "privacy_security", "name": "Privacy and Security", "description": "How your data is protected and controlled." },
+    { "id": "technical_issues", "name": "Technical Issues", "description": "Browser, notification and loading problems." },
+    { "id": "emergency_safety", "name": "Emergency and Safety", "description": "What to do in urgent situations." },
+    { "id": "contact_support", "name": "Contact Support", "description": "Reaching a human, feedback and bug reports." }
+  ],
+  "faqs": [
+    {
+      "id": "faq_001",
+      "category": "getting_started",
+      "question": "What is the Mednevo Patient Portal?",
+      "alternate_questions": ["What can I do on this platform?", "Tell me about Mednevo", "What is this website for?"],
+      "answer": "The Mednevo Patient Portal is a secure online space where you can consult doctors online, keep your health records in one place, track your medications and vitals, and use AI-powered tools that help you understand your health information. It is designed to make everyday healthcare simpler and more convenient.",
+      "keywords": ["mednevo", "portal", "platform", "overview", "features"],
+      "related": ["faq_002", "faq_003"],
+      "requires_human": false
+    },
+    {
+      "id": "faq_002",
+      "category": "getting_started",
+      "question": "What do I need to use the portal?",
+      "alternate_questions": ["System requirements", "Which devices can I use?", "Do I need an app?"],
+      "answer": "You need a smartphone, tablet or computer with a stable internet connection and an up-to-date web browser such as Chrome, Edge, Safari or Firefox. JavaScript must be enabled. For video or voice consultations, you also need a working camera and microphone, and you must allow the browser to use them.",
+      "keywords": ["requirements", "device", "browser", "internet", "camera", "microphone"],
+      "related": ["faq_040", "faq_015"],
+      "requires_human": false
+    },
+    {
+      "id": "faq_003",
+      "category": "getting_started",
+      "question": "Is the Mednevo portal a replacement for visiting a doctor in person?",
+      "alternate_questions": ["Can online consultation replace a clinic visit?", "Will I ever need to visit in person?"],
+      "answer": "Online consultations are a convenient way to speak with a doctor, but they do not replace in-person care in every situation. If your doctor feels you need a physical examination, tests or urgent treatment, they will advise you to visit a clinic or hospital.",
+      "keywords": ["online", "in-person", "replace", "visit", "clinic"],
+      "related": ["faq_014", "faq_043"],
+      "requires_human": false
+    },
+    {
+      "id": "faq_004",
+      "category": "account_login",
+      "question": "How do I create an account?",
+      "alternate_questions": ["How do I sign up?", "Register on Mednevo", "New user registration"],
+      "answer": "1. Open https://patient.mednevo.com/ in your browser.\n2. Choose the sign up or register option.\n3. Enter your details as requested, such as your name and contact information.\n4. Verify your contact details using the verification step shown on screen.\n5. Complete your profile so your doctor has the right information.",
+      "keywords": ["sign up", "register", "create account", "new account"],
+      "related": ["faq_005", "faq_007"],
+      "requires_human": false
+    },
+    {
+      "id": "faq_005",
+      "category": "account_login",
+      "question": "I did not receive my verification code. What should I do?",
+      "alternate_questions": ["OTP not received", "Verification code not coming", "Code expired"],
+      "answer": "Please wait a minute and check your spam or junk folder if the code was sent by email. Make sure the phone number or email address you entered is correct and that your phone has network coverage. If the code has expired, request a new one. Only the most recent code works, so avoid requesting several codes in a row. If you still do not receive it after a few attempts, contact support.",
+      "keywords": ["otp", "verification", "code", "not received", "expired"],
+      "related": ["faq_006", "faq_045"],
+      "requires_human": false
+    },
+    {
+      "id": "faq_006",
+      "category": "account_login",
+      "question": "I forgot my password. How can I reset it?",
+      "alternate_questions": ["Reset password", "Cannot remember my password", "Change my password"],
+      "answer": "On the login page, choose the forgot password option and follow the instructions to verify your identity and set a new password. Choose a strong password that you do not use on other websites. For your safety, support staff will never ask you for your password.",
+      "keywords": ["password", "reset", "forgot", "change password"],
+      "related": ["faq_008"],
+      "requires_human": false
+    },
+    {
+      "id": "faq_007",
+      "category": "account_login",
+      "question": "How do I update my profile or personal details?",
+      "alternate_questions": ["Change my phone number", "Edit my name", "Update my profile information"],
+      "answer": "Open your profile from the account or profile section of the portal, edit the details you want to change, and save. Keeping your profile accurate helps your doctor give you better care. If you cannot change a detail such as a verified contact number, contact support for help.",
+      "keywords": ["profile", "update", "edit", "personal details", "phone number"],
+      "related": ["faq_008"],
+      "requires_human": false
+    },
+    {
+      "id": "faq_008",
+      "category": "account_login",
+      "question": "I cannot log in to my account.",
+      "alternate_questions": ["Login not working", "Unable to sign in", "Account locked"],
+      "answer": "Please check that you are using the correct email or phone number and password, and that Caps Lock is off. Try resetting your password if you are unsure. Clear your browser cache or try a different browser or device. If your account appears locked or the problem continues, contact support and share the contact detail linked to your account, but never your password.",
+      "keywords": ["login", "cannot log in", "sign in", "locked", "error"],
+      "related": ["faq_006", "faq_039"],
+      "requires_human": false
+    },
+    {
+      "id": "faq_009",
+      "category": "account_login",
+      "question": "How do I delete my account?",
+      "alternate_questions": ["Close my account", "Remove my profile permanently"],
+      "answer": "Account deletion requests are handled by our support team to protect your data and to make sure any active appointments or records are handled correctly. Please contact support from the registered email or phone number to make this request.",
+      "keywords": ["delete account", "close account", "remove data"],
+      "related": ["faq_038", "faq_045"],
+      "requires_human": true
+    },
+    {
+      "id": "faq_010",
+      "category": "appointments",
+      "question": "How do I book an appointment with a doctor?",
+      "alternate_questions": ["Book a consultation", "Schedule a visit", "How to consult a doctor online"],
+      "answer": "1. Log in to your account.\n2. Go to the appointments or doctors section.\n3. Choose a doctor or specialty that suits your need.\n4. Pick an available date and time slot.\n5. Add a short reason for your visit so the doctor can prepare.\n6. Confirm the booking and complete payment if required.\nYou will see your booking in your appointments list and receive a confirmation.",
+      "keywords": ["book", "appointment", "schedule", "consultation", "doctor"],
+      "related": ["faq_011", "faq_012", "faq_018"],
+      "requires_human": false
+    },
+    {
+      "id": "faq_011",
+      "category": "appointments",
+      "question": "How do I reschedule or cancel an appointment?",
+      "alternate_questions": ["Change appointment time", "Cancel my booking", "I cannot attend my appointment"],
+      "answer": "Open your appointments list, select the appointment you want to change, and choose reschedule or cancel. Please do this as early as possible so the slot can be offered to another patient. Any refund for a cancelled appointment depends on the cancellation policy shown at the time of booking.",
+      "keywords": ["reschedule", "cancel", "change appointment", "refund"],
+      "related": ["faq_010", "faq_034"],
+      "requires_human": false
+    },
+    {
+      "id": "faq_012",
+      "category": "appointments",
+      "question": "I cannot see any available doctors or time slots.",
+      "alternate_questions": ["No slots available", "Doctor not showing", "Why are slots full?"],
+      "answer": "Doctor availability changes during the day. Try choosing another date, another time or another doctor with the same specialty. Slots may also be hidden if they have already been booked. If you need to see a doctor urgently and no slots are available, contact support or visit a nearby clinic.",
+      "keywords": ["no slots", "unavailable", "doctor not available", "full"],
+      "related": ["faq_010", "faq_043"],
+      "requires_human": false
+    },
+    {
+      "id": "faq_013",
+      "category": "appointments",
+      "question": "Will I get a reminder for my appointment?",
+      "alternate_questions": ["Appointment notifications", "Reminder before consultation"],
+      "answer": "Yes, you should receive reminders for upcoming appointments through the notification methods enabled for your account. Make sure notifications are allowed in your browser and that your contact details are correct. You can always check your upcoming appointments inside the portal.",
+      "keywords": ["reminder", "notification", "upcoming appointment"],
+      "related": ["faq_041"],
+      "requires_human": false
+    },
+    {
+      "id": "faq_014",
+      "category": "consultations",
+      "question": "How do I join my online consultation?",
+      "alternate_questions": ["Where is the join button?", "Start video call with doctor", "How does the consultation work?"],
+      "answer": "1. Log in a few minutes before your appointment time.\n2. Open your upcoming appointments.\n3. Select the join option for your consultation.\n4. Allow camera and microphone access when your browser asks.\n5. Wait for the doctor to start the session.\nFind a quiet, well-lit place with a stable internet connection, and keep your health records and a list of questions ready.",
+      "keywords": ["join", "video call", "consultation", "start", "doctor call"],
+      "related": ["faq_015", "faq_016", "faq_018"],
+      "requires_human": false
+    },
+    {
+      "id": "faq_015",
+      "category": "consultations",
+      "question": "My camera or microphone is not working during the consultation.",
+      "alternate_questions": ["Doctor cannot hear me", "Camera blocked", "No audio in call"],
+      "answer": "Check that your browser has permission to use your camera and microphone (look for the lock or camera icon in the address bar). Make sure no other app is using them and that the correct devices are selected. Refresh the page and rejoin, or try a different browser. If the problem continues, switch to a voice call if available or contact support right away.",
+      "keywords": ["camera", "microphone", "audio", "permission", "no sound"],
+      "related": ["faq_016", "faq_039"],
+      "requires_human": false
+    },
+    {
+      "id": "faq_016",
+      "category": "consultations",
+      "question": "My consultation disconnected or the connection is poor.",
+      "alternate_questions": ["Call dropped", "Video keeps freezing", "Network issue during consultation"],
+      "answer": "Please rejoin the consultation from your appointments list. Move closer to your Wi-Fi router or switch to a stronger mobile network, and close other apps or downloads that use bandwidth. Turning off your camera can help if your connection is weak. If you could not complete your consultation because of a technical problem, contact support so they can help you.",
+      "keywords": ["disconnected", "freezing", "poor connection", "dropped"],
+      "related": ["faq_014", "faq_045"],
+      "requires_human": true
+    },
+    {
+      "id": "faq_017",
+      "category": "consultations",
+      "question": "Can I get a prescription during an online consultation?",
+      "alternate_questions": ["Will the doctor give me medicines?", "Where do I find my prescription?"],
+      "answer": "Whether a prescription is given depends on your doctor's medical judgement during the consultation. If a prescription or consultation summary is shared with you, you will be able to find it in the portal after the session. Please follow your doctor's instructions and ask them if anything is unclear.",
+      "keywords": ["prescription", "medicine", "doctor notes", "summary"],
+      "related": ["faq_023", "faq_020"],
+      "requires_human": false
+    },
+    {
+      "id": "faq_018",
+      "category": "consultations",
+      "question": "What is the pre-visit consultation or intake and how does it help?",
+      "alternate_questions": ["Why am I asked questions before my appointment?", "Pre-visit summary", "Intake form"],
+      "answer": "Before your visit you may be asked a few questions about your symptoms, history and concerns. Your answers are organised into a short summary that helps your doctor understand your situation quickly, so more of your consultation time is spent on your care. Answer as accurately as you can. It does not replace your conversation with the doctor.",
+      "keywords": ["pre-visit", "intake", "questions", "summary", "preparation"],
+      "related": ["faq_010", "faq_029"],
+      "requires_human": false
+    },
+    {
+      "id": "faq_019",
+      "category": "medical_records",
+      "question": "How do I upload my medical records or reports?",
+      "alternate_questions": ["Add lab report", "Upload prescription", "Attach documents"],
+      "answer": "1. Go to the records or documents section of the portal.\n2. Choose the upload option.\n3. Select your file (for example a PDF or a clear photo of your report).\n4. Add a title and date if asked.\n5. Save the upload.\nMake sure the text is readable and the file is not password protected. Large files may take a little longer to upload.",
+      "keywords": ["upload", "records", "lab report", "documents", "pdf"],
+      "related": ["faq_020", "faq_021", "faq_022"],
+      "requires_human": false
+    },
+    {
+      "id": "faq_020",
+      "category": "medical_records",
+      "question": "Where can I view my past reports, scans and prescriptions?",
+      "alternate_questions": ["Find old reports", "See my imaging results", "My health history"],
+      "answer": "Your uploaded and shared records are stored in the records section of your account. You can open, review and, where available, download them at any time after logging in. If a report from a clinic or doctor is missing, please give it some time to appear or contact support.",
+      "keywords": ["view records", "reports", "scans", "history", "imaging"],
+      "related": ["faq_019", "faq_021"],
+      "requires_human": false
+    },
+    {
+      "id": "faq_021",
+      "category": "medical_records",
+      "question": "Can my doctor see my uploaded records?",
+      "alternate_questions": ["Share records with doctor", "Who can view my reports?"],
+      "answer": "Your doctor can use the records that are shared with them for your care, such as those linked to your appointment. Records are private to your account unless you share them or they are needed for the consultation you booked. Please review what you share before an appointment.",
+      "keywords": ["share", "doctor access", "records visibility"],
+      "related": ["faq_019", "faq_037"],
+      "requires_human": false
+    },
+    {
+      "id": "faq_022",
+      "category": "medical_records",
+      "question": "The details extracted from my uploaded report look wrong.",
+      "alternate_questions": ["Report values incorrect", "Wrong data read from my document"],
+      "answer": "Automatic reading of reports can sometimes make mistakes, especially with blurry photos, handwriting or unusual layouts. Please upload a clearer, well-lit, full-page image or the original PDF. Always check the original document, and tell your doctor if a value looks incorrect. You can also report the problem to support so it can be reviewed.",
+      "keywords": ["extraction", "incorrect", "wrong values", "ocr", "report"],
+      "related": ["faq_019", "faq_031"],
+      "requires_human": false
+    },
+    {
+      "id": "faq_023",
+      "category": "medications",
+      "question": "How do I add a medication?",
+      "alternate_questions": ["Add my medicine", "Track my tablets", "Enter a prescription manually"],
+      "answer": "1. Open the medications section.\n2. Choose to add a new medication.\n3. Type the medicine name and select it from the suggestions if shown.\n4. Enter the form, strength and when you take it.\n5. Save the medication.\nAlways follow the instructions given by your doctor or pharmacist, and ask them if you are unsure about anything.",
+      "keywords": ["add medication", "medicine", "tablet", "track"],
+      "related": ["faq_024", "faq_025"],
+      "requires_human": false
+    },
+    {
+      "id": "faq_024",
+      "category": "medications",
+      "question": "Can I get reminders to take my medicines?",
+      "alternate_questions": ["Medicine alarm", "Dose reminder", "Missed dose notification"],
+      "answer": "When you add a medication with a schedule, you can turn on reminders so you are notified at the times you set. Make sure notifications are enabled in your browser or device. The portal is a reminder aid only. If you miss a dose, follow your doctor's or pharmacist's guidance rather than the portal.",
+      "keywords": ["reminder", "schedule", "alarm", "dose", "notification"],
+      "related": ["faq_023", "faq_041"],
+      "requires_human": false
+    },
+    {
+      "id": "faq_025",
+      "category": "medications",
+      "question": "I cannot find my medicine name in the search.",
+      "alternate_questions": ["Medicine not listed", "Search not showing my tablet"],
+      "answer": "Try the generic name, a shorter part of the name, or check the spelling on the packaging. Brand names can vary by region. If it still does not appear, you can usually enter the name manually and save it. Check the exact name and strength on your prescription or packaging.",
+      "keywords": ["medicine not found", "search", "not listed", "manual entry"],
+      "related": ["faq_023"],
+      "requires_human": false
+    },
+    {
+      "id": "faq_026",
+      "category": "vitals_tracking",
+      "question": "How do I log my vitals such as blood pressure, heart rate or blood sugar?",
+      "alternate_questions": ["Add health readings", "Record my weight", "Track blood pressure"],
+      "answer": "Open the vitals or health tracking section, choose the type of reading, enter the value and the date and time, and save. Regular logging helps you and your doctor see patterns over time. Use readings from a reliable device and follow your doctor's advice on how often to measure.",
+      "keywords": ["vitals", "blood pressure", "heart rate", "blood sugar", "log"],
+      "related": ["faq_027", "faq_028"],
+      "requires_human": false
+    },
+    {
+      "id": "faq_027",
+      "category": "vitals_tracking",
+      "question": "What do the trend charts and health insights mean?",
+      "alternate_questions": ["Explain my graph", "What are wellness insights?", "Why is my trend going up?"],
+      "answer": "Trend charts show how your readings change over time, and insights summarise noticeable patterns in your data in plain language. They are meant to help you notice changes and prepare questions for your doctor. They are not a diagnosis. Please discuss any concerning pattern with your doctor.",
+      "keywords": ["trends", "charts", "insights", "wellness", "graph"],
+      "related": ["faq_026", "faq_029"],
+      "requires_human": false
+    },
+    {
+      "id": "faq_028",
+      "category": "vitals_tracking",
+      "question": "What does the ECG analysis feature do?",
+      "alternate_questions": ["Can I upload my ECG?", "ECG result meaning", "Is the ECG analysis a diagnosis?"],
+      "answer": "The ECG analysis feature helps review an ECG recording or image and presents the findings in an easy-to-read format. It is an informational aid only and does not replace a doctor's interpretation. Please share the results with your doctor, and seek urgent medical help if you feel unwell, regardless of what the analysis shows.",
+      "keywords": ["ecg", "heart", "analysis", "recording"],
+      "related": ["faq_029", "faq_044"],
+      "requires_human": false
+    },
+    {
+      "id": "faq_029",
+      "category": "ai_features",
+      "question": "Can the AI assistant diagnose my condition or tell me what medicine to take?",
+      "alternate_questions": ["Is the AI a doctor?", "Can I trust the AI advice?", "Does AI replace my doctor?"],
+      "answer": "No. The AI features in the portal are designed to help you understand information, organise your health data and prepare for consultations. They do not diagnose conditions or prescribe treatment, and they can make mistakes. Always consult a qualified doctor for medical decisions.",
+      "keywords": ["ai", "diagnose", "trust", "accuracy", "doctor"],
+      "related": ["faq_030", "faq_031"],
+      "requires_human": false
+    },
+    {
+      "id": "faq_030",
+      "category": "ai_features",
+      "question": "Can I use my voice instead of typing?",
+      "alternate_questions": ["Voice input", "Speak to the assistant", "Voice message not working"],
+      "answer": "Where voice input is available, tap the microphone icon, allow microphone access in your browser, speak clearly, and review the text before sending. For best results, use a quiet place and speak at a steady pace. If voice input does not work, check your microphone permission and internet connection, or type your message instead.",
+      "keywords": ["voice", "speak", "microphone", "speech"],
+      "related": ["faq_015"],
+      "requires_human": false
+    },
+    {
+      "id": "faq_031",
+      "category": "ai_features",
+      "question": "The AI gave me an answer that seems wrong or confusing.",
+      "alternate_questions": ["AI made a mistake", "Report incorrect AI response"],
+      "answer": "I am sorry about that. AI responses can sometimes be incomplete or inaccurate. Please do not act on information you are unsure about, and check it with your doctor. You can report the response to support, along with what you asked, so the team can review it.",
+      "keywords": ["wrong answer", "incorrect", "ai mistake", "report"],
+      "related": ["faq_029", "faq_046"],
+      "requires_human": false
+    },
+    {
+      "id": "faq_032",
+      "category": "payments",
+      "question": "My payment failed or money was deducted but my booking was not confirmed.",
+      "alternate_questions": ["Payment error", "Charged twice", "Money debited no appointment"],
+      "answer": "First, check your appointments list and your email or messages, since confirmations can sometimes be delayed by a few minutes. Please do not pay again straight away. If the amount was deducted and the booking is still not confirmed, contact support with your payment reference or transaction ID, and the team will investigate. Failed transactions are usually returned by your bank within a few working days.",
+      "keywords": ["payment failed", "deducted", "double charge", "transaction"],
+      "related": ["faq_034", "faq_045"],
+      "requires_human": true
+    },
+    {
+      "id": "faq_033",
+      "category": "payments",
+      "question": "How do I get an invoice or receipt for my consultation?",
+      "alternate_questions": ["Download receipt", "Bill for insurance claim"],
+      "answer": "Receipts for completed payments are generally available from your appointments or payments history. If you cannot find the one you need, contact support with your appointment details and they will help.",
+      "keywords": ["invoice", "receipt", "bill", "payment history"],
+      "related": ["faq_032"],
+      "requires_human": false
+    },
+    {
+      "id": "faq_034",
+      "category": "payments",
+      "question": "How do refunds work?",
+      "alternate_questions": ["Will I get my money back?", "Refund for cancelled consultation", "Refund status"],
+      "answer": "Refund eligibility depends on the cancellation and refund policy shown when you booked, and on whether the consultation took place. Approved refunds are returned to the original payment method, and the time taken depends on your bank. For a specific refund request or status, please contact support with your appointment details.",
+      "keywords": ["refund", "money back", "cancellation policy"],
+      "related": ["faq_011", "faq_032"],
+      "requires_human": true
+    },
+    {
+      "id": "faq_035",
+      "category": "privacy_security",
+      "question": "Is my health data safe on Mednevo?",
+      "alternate_questions": ["How is my data protected?", "Is my information confidential?", "Is this secure?"],
+      "answer": "Your health information is treated as sensitive and confidential, and the portal uses security measures to protect it. You can help keep your account safe by using a strong, unique password, never sharing your login or verification codes, and logging out on shared devices.",
+      "keywords": ["security", "safe", "confidential", "data protection", "privacy"],
+      "related": ["faq_036", "faq_037"],
+      "requires_human": false
+    },
+    {
+      "id": "faq_036",
+      "category": "privacy_security",
+      "question": "Who can see my information?",
+      "alternate_questions": ["Is my data shared with others?", "Does anyone else access my records?"],
+      "answer": "Your information is meant to be accessible to you and to the healthcare professionals involved in your care. It should not be shared with others without a valid reason, such as your consent or a legal requirement. For full details, please read the privacy policy available on the portal.",
+      "keywords": ["who can see", "sharing", "consent", "privacy policy"],
+      "related": ["faq_035", "faq_021"],
+      "requires_human": false
+    },
+    {
+      "id": "faq_037",
+      "category": "privacy_security",
+      "question": "What should I do if I think someone else accessed my account?",
+      "alternate_questions": ["Suspicious activity", "My account was hacked", "Unknown login"],
+      "answer": "Change your password immediately and log out of all devices if you can. Do not share any verification codes with anyone. Then contact support right away so they can help secure your account and review any suspicious activity.",
+      "keywords": ["hacked", "suspicious", "unauthorized", "security"],
+      "related": ["faq_006", "faq_045"],
+      "requires_human": true
+    },
+    {
+      "id": "faq_038",
+      "category": "privacy_security",
+      "question": "Can I download or delete my personal data?",
+      "alternate_questions": ["Export my data", "Data deletion request", "Remove my records"],
+      "answer": "You can ask for a copy of your data or request its deletion by contacting support from your registered email or phone number. The team will verify your identity and guide you through the process, and will tell you if any information must be retained for legal or medical reasons.",
+      "keywords": ["download data", "delete data", "export", "data request"],
+      "related": ["faq_009", "faq_036"],
+      "requires_human": true
+    },
+    {
+      "id": "faq_039",
+      "category": "technical_issues",
+      "question": "The page is blank, not loading or shows an error.",
+      "alternate_questions": ["Website not opening", "Stuck on loading", "Something went wrong"],
+      "answer": "Try these steps:\n1. Refresh the page.\n2. Check your internet connection.\n3. Make sure JavaScript is enabled in your browser.\n4. Clear your browser cache and cookies, then try again.\n5. Try a different browser or device, or disable extensions that block content.\nIf the issue continues, contact support with a screenshot, the time it happened and the browser you used.",
+      "keywords": ["blank page", "not loading", "error", "bug", "javascript"],
+      "related": ["faq_040", "faq_046"],
+      "requires_human": false
+    },
+    {
+      "id": "faq_040",
+      "category": "technical_issues",
+      "question": "Which browsers are supported?",
+      "alternate_questions": ["Does it work on Safari?", "Mobile browser support"],
+      "answer": "The portal works best on the latest versions of Chrome, Edge, Firefox and Safari, on both desktop and mobile. Please keep your browser up to date for the best experience.",
+      "keywords": ["browser", "chrome", "safari", "firefox", "supported"],
+      "related": ["faq_002", "faq_039"],
+      "requires_human": false
+    },
+    {
+      "id": "faq_041",
+      "category": "technical_issues",
+      "question": "I am not receiving notifications or emails from Mednevo.",
+      "alternate_questions": ["No reminders coming", "Emails going to spam", "Notifications not working"],
+      "answer": "Check that notifications are allowed for the portal in your browser or device settings. Look in your spam or junk folder for emails, and mark messages from Mednevo as not spam. Also confirm that your email address and phone number in your profile are correct.",
+      "keywords": ["notifications", "email", "spam", "not receiving"],
+      "related": ["faq_013", "faq_024"],
+      "requires_human": false
+    },
+    {
+      "id": "faq_042",
+      "category": "technical_issues",
+      "question": "My file will not upload.",
+      "alternate_questions": ["Upload failed", "File too large", "Unsupported file format"],
+      "answer": "Please check that the file is in a common format such as PDF, JPG or PNG, that it is not password protected, and that it is not too large. Try compressing the file or uploading a smaller one, and make sure your internet connection is stable. If the upload still fails, contact support and mention the file type and the message you see.",
+      "keywords": ["upload failed", "file size", "format", "attachment"],
+      "related": ["faq_019", "faq_039"],
+      "requires_human": false
+    },
+    {
+      "id": "faq_043",
+      "category": "emergency_safety",
+      "question": "Can I use Mednevo for a medical emergency?",
+      "alternate_questions": ["Is this for urgent problems?", "I need a doctor right now", "Emergency consultation"],
+      "answer": "No. The Mednevo Patient Portal is not designed for emergencies. If you or someone else has a life-threatening problem, call your local emergency number immediately (for example, 112 in India) or go to the nearest hospital.",
+      "keywords": ["emergency", "urgent", "ambulance", "immediately"],
+      "related": ["faq_044", "faq_003"],
+      "requires_human": false
+    },
+    {
+      "id": "faq_044",
+      "category": "emergency_safety",
+      "question": "I have chest pain, trouble breathing, severe bleeding or other serious symptoms.",
+      "alternate_questions": ["I think I am having a heart attack", "Someone is unconscious", "Severe allergic reaction"],
+      "answer": "These can be signs of a medical emergency. Please stop using the portal and call your local emergency number right now (for example, 112 in India) or go to the nearest hospital. Do not wait for an appointment or a reply from the portal.",
+      "keywords": ["chest pain", "breathing", "bleeding", "unconscious", "emergency symptoms"],
+      "related": ["faq_043"],
+      "requires_human": false
+    },
+    {
+      "id": "faq_045",
+      "category": "contact_support",
+      "question": "How can I contact Mednevo support?",
+      "alternate_questions": ["Support phone number", "Support email", "Customer care", "Talk to a human"],
+      "answer": "You can reach our support team at {{SUPPORT_EMAIL}} or {{SUPPORT_PHONE}}. Support hours are {{SUPPORT_HOURS}}. Please include your registered contact detail and a short description of the problem. Never share your password or verification codes.",
+      "keywords": ["contact", "support", "email", "phone", "human agent"],
+      "related": ["faq_046"],
+      "requires_human": true
+    },
+    {
+      "id": "faq_046",
+      "category": "contact_support",
+      "question": "How do I report a bug or give feedback?",
+      "alternate_questions": ["Suggest an improvement", "Something is not working correctly", "Share my experience"],
+      "answer": "We would love to hear from you. Please send your feedback or a bug report to {{SUPPORT_EMAIL}} with a short description, the steps that led to the problem, the device and browser you used, and a screenshot if possible. This helps us fix issues faster.",
+      "keywords": ["bug", "feedback", "suggestion", "report problem"],
+      "related": ["faq_045", "faq_039"],
+      "requires_human": false
+    }
+  ],
+  "quick_replies": [
+    "Book an appointment",
+    "Join my consultation",
+    "Upload a report",
+    "Add a medication",
+    "Reset my password",
+    "Payment problem",
+    "Talk to support"
+  ]
+}
