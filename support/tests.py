@@ -134,6 +134,7 @@ class ShortcutTests(TestCase):
                 and redact(text) == text
                 and not safety.matches(text, "emergency_patterns")
                 and not safety.matches(text, "self_harm_patterns")
+                and not safety.matches(text, "ticket_patterns")
             ):
                 return faq
         self.fail("no usable FAQ in the knowledge base")
@@ -146,31 +147,18 @@ class ShortcutTests(TestCase):
         self.assertIsNone(knowledge.exact("???"))
         self.assertIsNone(knowledge.exact(""))
 
-    def test_known_question_skips_intent_but_uses_llm_answer(self):
+    def test_known_question_shows_faq_text_without_llm(self):
         faq = self.pick_faq()
-        with fake({"found": True, "faq_ids": [faq["id"]], "answer": "friendly"}, {"supported": True}) as llm:
+        with fake() as llm:
             result = run_bot(faq["question"], [])
-        self.assertEqual(llm.call_count, 2)  # answer + verify, no intent step
-        self.assertEqual((result["kind"], result["reply"]), ("answer", "friendly"))
-
-    def test_known_question_shows_faq_text_when_verify_blocks(self):
-        faq = self.pick_faq()
-        with fake({"found": True, "faq_ids": [faq["id"]], "answer": "extra facts"}, {"supported": False}):
-            result = run_bot(faq["question"], [])
-        self.assertEqual(result["kind"], "answer")
-        self.assertEqual(result["reply"], knowledge.fill(faq["answer"]))
+        llm.assert_not_called()
+        self.assertEqual((result["kind"], result["reply"]), ("answer", knowledge.fill(faq["answer"])))
+        self.assertEqual(result["offer_human"], faq["requires_human"])
 
     def test_emergency_check_runs_before_the_shortcut(self):
         with patch("support.knowledge.exact", return_value=knowledge.load()["faqs"][0]) as exact, fake():
             self.assertEqual(run_bot("I have chest pain", [])["kind"], "emergency")
         exact.assert_not_called()
-
-    def test_llm_failure_on_a_known_question_shows_faq_text_without_apology(self):
-        faq = self.pick_faq()
-        with patch("support.graph.ask_json", side_effect=TimeoutError):
-            result = run_bot(faq["question"], [])
-        self.assertEqual((result["kind"], result["reply"]), ("answer", knowledge.fill(faq["answer"])))
-
 
 class KnowledgeTests(TestCase):
     def test_bad_reload_keeps_the_last_good_copy(self):
@@ -275,35 +263,53 @@ class ChatAudioTests(NoShortcutMixin, TestCase):
     def post(self, body):
         return self.client.post("/support/api/chat/", body, content_type="application/json")
 
+    def read_stream(self, response):
+        """Voice replies are NDJSON: one JSON object per line. Call this while the TTS patch is active."""
+        self.assertEqual(response["Content-Type"], "application/x-ndjson")
+        return [json.loads(line) for line in b"".join(response.streaming_content).decode().splitlines()]
+
     def test_no_audio_unless_requested(self):
-        with fake({"intent": "greeting"}), patch("support.views.voice.speak") as speak:
+        with fake({"intent": "greeting"}), patch("support.views.voice.speak_chunks") as speak:
             data = self.post({"message": "hi"}).json()
-        self.assertIsNone(data["audio"])
+        self.assertTrue(data["reply"])
+        self.assertNotIn("audio", data)
         speak.assert_not_called()
 
-    def test_audio_is_returned_with_the_text(self):
-        with fake({"intent": "greeting"}), patch("support.views.voice.speak", return_value=b"mp3"):
-            data = self.post({"message": "hi", "speak": True}).json()
-        self.assertTrue(data["reply"])
-        self.assertEqual(data["audio"], base64.b64encode(b"mp3").decode())
+    def test_audio_is_streamed_with_the_text(self):
+        with fake({"intent": "greeting"}), \
+                patch("support.views.voice.speak_chunks", return_value=iter([b"one", b"two"])):
+            first, second = self.read_stream(self.post({"message": "hi", "speak": True}))
+        self.assertTrue(first["reply"])
+        self.assertIn("seconds", first)
+        self.assertEqual(first["audio"], base64.b64encode(b"one").decode())
+        self.assertEqual(second, {"audio": base64.b64encode(b"two").decode()})
 
     def test_speak_flag_must_be_a_real_boolean(self):
-        with fake({"intent": "greeting"}), patch("support.views.voice.speak") as speak:
-            self.assertIsNone(self.post({"message": "hi", "speak": "true"}).json()["audio"])
+        with fake({"intent": "greeting"}), patch("support.views.voice.speak_chunks") as speak:
+            self.assertNotIn("audio", self.post({"message": "hi", "speak": "true"}).json())
         speak.assert_not_called()
 
     def test_tts_failure_still_returns_the_text(self):
-        with fake({"intent": "greeting"}), patch("support.views.voice.speak", side_effect=RuntimeError):
-            res = self.post({"message": "hi", "speak": True})
-        self.assertEqual(res.status_code, 200)
-        self.assertTrue(res.json()["reply"])
-        self.assertIsNone(res.json()["audio"])
+        def broken(text):
+            raise RuntimeError
+            yield  # makes this a generator, like the real speak_chunks
+
+        with fake({"intent": "greeting"}), patch("support.views.voice.speak_chunks", broken):
+            lines = self.read_stream(self.post({"message": "hi", "speak": True}))
+        self.assertEqual(len(lines), 1)
+        self.assertTrue(lines[0]["reply"])
+        self.assertIsNone(lines[0]["audio"])
 
     def test_blocked_answer_is_never_spoken(self):
         spoken = []
+
+        def record(text):
+            spoken.append(text)
+            yield b"mp3"
+
         with fake(PORTAL_CLASSIFY, USED_FAQ, {"supported": False}), \
-                patch("support.views.voice.speak", side_effect=lambda t: spoken.append(t) or b"mp3"):
-            data = self.post({"message": QUESTION, "speak": True}).json()
+                patch("support.views.voice.speak_chunks", record):
+            data = self.read_stream(self.post({"message": QUESTION, "speak": True}))[0]
         self.assertEqual(data["kind"], "fallback")
         self.assertEqual(spoken, [data["reply"]])  # only the safe fallback message is spoken
 
@@ -343,6 +349,7 @@ class ViewHelperTests(TestCase):
 
     def test_rate_limit_survives_a_key_that_expires_midway(self):
         request = RequestFactory().post("/")
+        request.session = {}  # RequestFactory skips the session middleware
         with patch("support.views.cache") as mocked:
             mocked.incr.side_effect = ValueError
             self.assertFalse(views.too_many(request, "chat", 10))
@@ -386,6 +393,12 @@ class SpeakTests(TestCase):
         cache.clear()
         FakeCommunicate.calls = []
         FakeCommunicate.delay = 0
+        # Empty folder, so pre-made audio in the real tts_cache cannot change the result.
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        override = override_settings(TTS_DISK_DIR=tmp.name)
+        override.enable()
+        self.addCleanup(override.disable)
 
     def test_clean_for_speech(self):
         self.assertEqual(
@@ -413,9 +426,9 @@ class SpeakTests(TestCase):
 
     def test_slow_tts_times_out(self):
         FakeCommunicate.delay = 1
-        with patch("edge_tts.Communicate", FakeCommunicate), patch("support.voice.TTS_TIMEOUT", 0.05):
+        with patch("edge_tts.Communicate", FakeCommunicate):
             with self.assertRaises(asyncio.TimeoutError):
-                voice.speak("Hello there")
+                voice.speak("Hello there", timeout=0.05)
 
 
 class DecodeAudioTests(TestCase):
@@ -443,25 +456,24 @@ class DecodeAudioTests(TestCase):
 
 
 class TranscribeTests(TestCase):
-    class Segment:
-        def __init__(self, text):
-            self.text = text
+    """Vosk is replaced by a mock, so these tests run without the Vosk model."""
+
+    def upload(self, seconds=1):
+        return SimpleUploadedFile("a.wav", make_wav(seconds))
 
     def test_short_audio_never_reaches_the_model(self):
-        upload = SimpleUploadedFile("a.wav", make_wav(0.1))
-        with patch("support.voice.get_model") as model:
-            self.assertEqual(voice.transcribe(upload), "")
-        model.assert_not_called()
+        with patch("support.voice.live_text") as live:
+            self.assertEqual(voice.transcribe(self.upload(0.1)), "")
+        live.assert_not_called()
 
-    def test_segments_are_joined(self):
-        upload = SimpleUploadedFile("a.wav", make_wav(1))
-        model = MagicMock()
-        model.transcribe.return_value = ([self.Segment(" hello "), self.Segment("world")], None)
-        with patch("support.voice.get_model", return_value=model):
-            self.assertEqual(voice.transcribe(upload), "hello world")
+    def test_final_and_partial_text(self):
+        with patch("support.voice.live_text", return_value="hello world") as live:
+            self.assertEqual(voice.transcribe(self.upload(), key="k"), "hello world")
+            self.assertTrue(live.call_args.kwargs["final"])
+            self.assertEqual(voice.transcribe(self.upload(), partial=True, key="k"), "hello world")
+            self.assertFalse(live.call_args.kwargs.get("final", False))
 
     def test_temp_file_is_deleted(self):
-        upload = SimpleUploadedFile("a.wav", make_wav(1))
         created = []
         real_mkstemp = tempfile.mkstemp
 
@@ -470,10 +482,8 @@ class TranscribeTests(TestCase):
             created.append(path)
             return fd, path
 
-        model = MagicMock()
-        model.transcribe.return_value = ([], None)
-        with patch("support.voice.get_model", return_value=model), \
+        with patch("support.voice.live_text", return_value=""), \
                 patch("support.voice.tempfile.mkstemp", tracking_mkstemp):
-            voice.transcribe(upload)
+            voice.transcribe(self.upload())
         self.assertEqual(len(created), 1)
         self.assertFalse(os.path.exists(created[0]))

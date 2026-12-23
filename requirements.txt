@@ -3,5 +3,7 @@ langgraph>=1.0
 langchain-groq>=1.0
 python-dotenv>=1.0
 faster-whisper>=1.2
+vosk>=0.3.45
+numpy>=1.26
 av>=14
 edge-tts>=7.0

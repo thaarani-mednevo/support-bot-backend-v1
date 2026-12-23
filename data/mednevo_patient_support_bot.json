@@ -54,7 +54,7 @@
     {
       "id": "account_login",
       "name": "Account and Login",
-      "description": "Sign up, sign in, password and profile help.",
+      "description": "Sign up, sign in, password, OTP or verification code and profile help.",
       "url": "https://patient.mednevo.com/login"
     },
     {
@@ -229,6 +229,7 @@
       "question": "I did not receive my verification code. What should I do?",
       "alternate_questions": [
         "OTP not received",
+"My OTP is not coming",
         "Verification code not coming",
         "Code expired"
       ],

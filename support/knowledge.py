@@ -4,6 +4,7 @@ import logging
 import math
 import re
 from collections import Counter
+from difflib import get_close_matches
 
 from django.conf import settings
 
@@ -75,8 +76,12 @@ def search(query, k=None):
     kb = load()
     docs = kb["docs"]
     average = sum(sum(d.values()) for d in docs.values()) / len(docs)
-    terms = set(tokens(query, set(kb["search"]["stop_words"])))
     seen = Counter(t for d in docs.values() for t in d)
+    # A misspelled word ("appoitnment") is replaced by the closest word in the FAQs.
+    terms = {
+        t if t in seen else next(iter(get_close_matches(t, seen, n=1, cutoff=0.85)), t)
+        for t in tokens(query, set(kb["search"]["stop_words"]))
+    }
     scores = {}
     for faq_id, doc in docs.items():
         length = sum(doc.values())

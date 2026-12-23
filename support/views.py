@@ -102,8 +102,10 @@ def voice_stream(payload):
 
         audio = next_audio()
         # Estimated length of the whole voice, for the typing effect in the UI.
-        first_sentence = next(iter(voice.split_sentences(voice.clean_for_speech(text))), "")
-        total = audio_seconds(audio) * len(text) / max(len(first_sentence), 1)
+        spoken = voice.clean_for_speech(text)
+        # Pre-made FAQ audio is the whole reply in one piece; otherwise it is only the first sentence.
+        part = spoken if voice._disk_audio(spoken) else next(iter(voice.split_sentences(spoken)), "")
+        total = audio_seconds(audio) * len(spoken) / max(len(part), 1)
         yield json.dumps({**payload, "seconds": round(total, 1),
                           "audio": base64.b64encode(audio).decode("ascii") if audio else None}) + "\n"
         while audio:
@@ -146,13 +148,20 @@ def chat(request):
 @require_POST
 def transcribe(request):
     """Voice -> text. The text is shown in the chat box; the patient reviews it and presses Send."""
-    if too_many(request, "voice", 15):
+    # partial = live text while the patient is still speaking: many calls, so its own limit
+    partial = request.POST.get("partial") == "1"
+    if too_many(request, "voice_partial" if partial else "voice", 150 if partial else 15):
         return error("error_rate", 429)
     audio = request.FILES.get("audio")
     if not audio or not 0 < audio.size <= MAX_AUDIO_BYTES:
         return error("error_voice", 400)
     try:
-        text = voice.transcribe(audio)
+        # live text never queues: if Whisper is busy, this piece is skipped
+        import time
+        started = time.monotonic()
+        text = voice.transcribe(audio, wait=0 if partial else 15, partial=partial,
+                                key=request.session.session_key or client_ip(request))
+        log.warning("STT partial=%s took %.1fs chars=%s", partial, time.monotonic() - started, len(text))
     except Exception as exc:  # model missing or the audio could not be decoded
         if settings.DEBUG:
             log.exception("Voice error")  # full traceback, development only

@@ -18,10 +18,31 @@ class SupportConfig(AppConfig):
 
     @staticmethod
     def _warm_up():
+        import logging
+
+        log = logging.getLogger(__name__)
+        try:
+            import numpy as np
+
+            from . import voice
+
+            from django.conf import settings
+            from vosk import KaldiRecognizer
+
+            rec = KaldiRecognizer(voice.get_vosk(), voice.SAMPLE_RATE)
+            sample = voice.decode_audio(str(settings.BASE_DIR / "test.wav"))
+            rec.AcceptWaveform((sample * 32767).astype("int16").tobytes())
+            rec.FinalResult()
+            log.warning("voice models ready")
+            voice.get_piper()
+        except Exception as exc:
+            log.exception("voice warm-up failed")  # start-up only, no patient data
         try:
             from . import voice
 
             voice.get_model()
+            voice.get_live_model()
+            voice.get_vosk()
             voice.get_piper()
         except Exception:  # the package or the model is missing: voice just stays slow or off
             pass

@@ -25,3 +25,4 @@ staticfiles/
 *.wav
 *.mp3
 tts_cache/
+vosk-model-small-en-in-0.4/

@@ -21,7 +21,8 @@ GROQ_FAST_MODEL = os.getenv("GROQ_FAST_MODEL", "llama-3.1-8b-instant")  # intent
 SUPPORT_CONTACT = {k: os.getenv(k, "") for k in ("SUPPORT_EMAIL", "SUPPORT_PHONE", "SUPPORT_HOURS")}
 
 # Speech to text (faster-whisper, runs on this server)
-WHISPER_MODEL = os.getenv("WHISPER_MODEL", "small")
+WHISPER_MODEL = os.getenv("WHISPER_MODEL", "tiny.en")
+WHISPER_LIVE_MODEL = os.getenv("WHISPER_LIVE_MODEL", "tiny.en")
 WHISPER_DEVICE = os.getenv("WHISPER_DEVICE", "cpu")
 WHISPER_COMPUTE = os.getenv("WHISPER_COMPUTE", "int8")
 WHISPER_LANGUAGE = os.getenv("WHISPER_LANGUAGE") or None  # None = auto-detect

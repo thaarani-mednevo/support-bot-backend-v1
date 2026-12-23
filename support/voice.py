@@ -24,6 +24,7 @@ from django.conf import settings
 from django.core.cache import cache
 
 _lock = threading.Lock()  # CPU heavy: transcribe one audio at a time
+_live_lock = threading.Lock()  # live text has its own queue
 ALLOWED = {".webm", ".ogg", ".mp4", ".m4a", ".wav"}
 # Portal words help Whisper spell them correctly.
 PROMPT = "Mednevo patient portal. Appointment, consultation, refund, OTP, password, medical records, prescription."
@@ -39,9 +40,23 @@ def get_model():
     from faster_whisper import WhisperModel  # lazy: the server starts even if the package is missing
 
     return WhisperModel(
-        getattr(settings, "WHISPER_MODEL", "small"),
+        getattr(settings, "WHISPER_MODEL", "tiny.en"),
         device=getattr(settings, "WHISPER_DEVICE", "cpu"),
         compute_type=getattr(settings, "WHISPER_COMPUTE", "int8"),
+        local_files_only=True,
+    )
+
+
+@lru_cache(maxsize=1)
+def get_live_model():
+    """Small model for the live text while the user is speaking."""
+    from faster_whisper import WhisperModel
+
+    return WhisperModel(
+        getattr(settings, "WHISPER_LIVE_MODEL", "tiny.en"),
+        device=getattr(settings, "WHISPER_DEVICE", "cpu"),
+        compute_type=getattr(settings, "WHISPER_COMPUTE", "int8"),
+        local_files_only=True,
     )
 
 
@@ -77,7 +92,52 @@ def decode_audio(path):
     return np.concatenate(parts).astype(np.float32) / 32768.0
 
 
-def transcribe(upload):
+_live = {}  # key -> [recognizer, samples already fed, finished sentences]
+
+
+@lru_cache(maxsize=1)
+def get_vosk():
+    from vosk import Model, SetLogLevel
+
+    SetLogLevel(-1)
+    return Model(str(settings.BASE_DIR / "vosk-model-small-en-in-0.4"))
+
+
+def live_text(key, audio, final=False):
+    """Live words with Vosk: only the new audio is processed."""
+    import json
+
+    from vosk import KaldiRecognizer
+
+    model = get_vosk()
+    if not _live_lock.acquire(timeout=5 if final else 0):
+        if final:
+            raise RuntimeError("voice busy")
+        return ""
+    try:
+        state = _live.get(key)
+        if state is None or audio.size < state[1]:  # new recording
+            state = _live[key] = [KaldiRecognizer(model, SAMPLE_RATE), 0, []]
+        rec, fed, done = state
+        pcm = (audio[fed:] * 32767).astype("int16").tobytes()
+        state[1] = audio.size
+        current = ""
+        accepted = rec.AcceptWaveform(pcm)
+        if final:
+            done.append(json.loads(rec.FinalResult())["text"])
+            _live.pop(key, None)
+            if accepted:
+                done.insert(len(done) - 1, json.loads(rec.Result())["text"])
+        elif accepted:
+            done.append(json.loads(rec.Result())["text"])
+        else:
+            current = json.loads(rec.PartialResult())["partial"]
+        return " ".join(filter(None, [*done, current]))
+    finally:
+        _live_lock.release()
+
+
+def transcribe(upload, wait=15, partial=False, key=""):
     """Django UploadedFile -> text ("" if nobody spoke)."""
     ext = os.path.splitext(upload.name or "")[1].lower()
     fd, path = tempfile.mkstemp(suffix=ext if ext in ALLOWED else ".webm")
@@ -88,21 +148,43 @@ def transcribe(upload):
         audio = decode_audio(path)
         if audio.size < SAMPLE_RATE // 2:  # under half a second: nothing to transcribe
             return ""
-        if not _lock.acquire(timeout=15):
-            # Too many voice requests at once: fail fast instead of hanging the worker.
+        if partial:
+            import time
+
+            started = time.monotonic()
+            text = live_text(key, audio)
+            log.warning("vosk audio=%.1fs took=%.1fs",
+                        audio.size / SAMPLE_RATE, time.monotonic() - started)
+            return text
+        return live_text(key, audio, final=True)
+        # load outside the lock, so a slow load never blocks other requests
+        model = get_live_model() if partial else get_model()
+
+        lock = _lock  # only one Whisper run at a time
+        if not lock.acquire(timeout=wait):
+            if partial:
+                return ""  # skip this piece quietly
             raise RuntimeError("voice busy")
         try:
-            segments, _info = get_model().transcribe(
+            import time
+
+            started = time.monotonic()
+            segments, _info = model.transcribe(
                 audio,
                 language="en",  # English only
                 beam_size=1,
+                temperature=0,  # no retries
+                without_timestamps=True,
                 vad_filter=True,  # avoids fake text such as "Thank you" on silence
                 condition_on_previous_text=False,
-                initial_prompt=PROMPT,
+                initial_prompt=None if partial else PROMPT,
             )
-            return " ".join(s.text.strip() for s in segments).strip()
+            text = " ".join(s.text.strip() for s in segments).strip()
+            log.warning("whisper partial=%s audio=%.1fs took=%.1fs",
+                        partial, audio.size / SAMPLE_RATE, time.monotonic() - started)
+            return text
         finally:
-            _lock.release()
+            lock.release()
     finally:
         with contextlib.suppress(OSError):
             os.remove(path)
