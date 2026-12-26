@@ -34,6 +34,7 @@ TTS_RATE = os.getenv("TTS_RATE", "+0%")
 TTS_PITCH = os.getenv("TTS_PITCH", "+0Hz")
 
 INSTALLED_APPS = [
+    "daphne",  # makes runserver serve WebSocket too; keep it first
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -62,6 +63,7 @@ TEMPLATES = [{
     ]},
 }]
 WSGI_APPLICATION = "config.wsgi.application"
+ASGI_APPLICATION = "config.asgi.application"
 DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": BASE_DIR / "db.sqlite3"}}
 # In-memory cache for rate limits and spoken replies (about 200 KB each), so the entries are capped.
 # It is per process: with several workers, use Redis so the limits are shared.

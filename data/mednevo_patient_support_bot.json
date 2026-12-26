@@ -90,7 +90,7 @@
     {
       "id": "period_tracker",
       "name": "Period Tracker",
-      "description": "Setting up and using the period tracker, cycle phases and Ask Ava.",
+      "description": "Setting up and using the period tracker, cycle phases and Ask Nevo.",
       "url": "https://period.mednevo.com/"
     },
     {
@@ -162,7 +162,7 @@
         "Which devices can I use?",
         "Do I need an app?"
       ],
-      "answer": "You need a smartphone, tablet or computer with a stable internet connection and an up-to-date web browser such as Chrome, Edge, Safari or Firefox. JavaScript must be enabled. For video or voice consultations, you also need a working camera and microphone, and you must allow the browser to use them.",
+      "answer": "You need a smartphone, tablet or computer with a stable internet connection and an up-to-date web browser such as Chrome, Edge, Safari or Firefox. JNevoScript must be enabled. For video or voice consultations, you also need a working camera and microphone, and you must allow the browser to use them.",
       "keywords": [
         "requirements",
         "device",
@@ -357,7 +357,7 @@
         "Schedule a visit",
         "How to consult a doctor online"
       ],
-      "answer": "Absolutely, let's get you booked in:\n1. Log in to your account.\n2. Open Book appointment.\n3. Choose a specialty. If you are not sure which doctor you need, use the Symptom checker to get a suggestion.\n4. Pick a doctor and an available date and time slot.\n5. Add a short reason for your visit so the doctor can prepare.\n6. Confirm the booking and complete payment if required.\nAfter payment you will see an appointment confirmed screen, and your booking will appear in your appointments list.\nReady to book? Tap the button below.",
+      "answer": "Absolutely, let's get you booked in:\n1. Log in to your account.\n2. Open Book appointment.\n3. Choose a specialty. If you are not sure which doctor you need, use the Symptom checker to get a suggestion.\n4. Pick a doctor and an Nevoilable date and time slot.\n5. Add a short reason for your visit so the doctor can prepare.\n6. Confirm the booking and complete payment if required.\nAfter payment you will see an appointment confirmed screen, and your booking will appear in your appointments list.\nReady to book? Tap the button below.",
       "keywords": [
         "book",
         "appointment",
@@ -405,17 +405,17 @@
     {
       "id": "faq_012",
       "category": "appointments",
-      "question": "I cannot see any available doctors or time slots.",
+      "question": "I cannot see any Nevoilable doctors or time slots.",
       "alternate_questions": [
-        "No slots available",
+        "No slots Nevoilable",
         "Doctor not showing",
         "Why are slots full?"
       ],
-      "answer": "Doctor availability changes during the day. On the Find a doctor page, try another date, another time or another doctor with the same specialty. Slots may also be hidden if they have already been booked. If you need to see a doctor urgently and no slots are available, contact support or visit a nearby clinic.",
+      "answer": "Doctor Nevoilability changes during the day. On the Find a doctor page, try another date, another time or another doctor with the same specialty. Slots may also be hidden if they have already been booked. If you need to see a doctor urgently and no slots are Nevoilable, contact support or visit a nearby clinic.",
       "keywords": [
         "no slots",
-        "unavailable",
-        "doctor not available",
+        "unNevoilable",
+        "doctor not Nevoilable",
         "full"
       ],
       "related": [
@@ -484,7 +484,7 @@
         "Camera blocked",
         "No audio in call"
       ],
-      "answer": "Check that your browser has permission to use your camera and microphone (look for the lock or camera icon in the address bar). Make sure no other app is using them and that the correct devices are selected. Refresh the page and rejoin, or try a different browser. If the problem continues, switch to a voice call if available or contact support right away.",
+      "answer": "Check that your browser has permission to use your camera and microphone (look for the lock or camera icon in the address bar). Make sure no other app is using them and that the correct devices are selected. Refresh the page and rejoin, or try a different browser. If the problem continues, switch to a voice call if Nevoilable or contact support right away.",
       "keywords": [
         "camera",
         "microphone",
@@ -608,7 +608,7 @@
         "See my imaging results",
         "My health history"
       ],
-      "answer": "Your uploaded and shared records are stored on the Medical Records page of your account. You can open, review and, where available, download them at any time after logging in. If a report from a clinic or doctor is missing, please give it some time to appear or contact support.",
+      "answer": "Your uploaded and shared records are stored on the Medical Records page of your account. You can open, review and, where Nevoilable, download them at any time after logging in. If a report from a clinic or doctor is missing, please give it some time to appear or contact support.",
       "keywords": [
         "view records",
         "reports",
@@ -915,7 +915,7 @@
         "Download receipt",
         "Bill for insurance claim"
       ],
-      "answer": "Receipts for completed payments are generally available on the Billing page or in your appointments history. If you cannot find the one you need, contact support with your appointment details and they will help.",
+      "answer": "Receipts for completed payments are generally Nevoilable on the Billing page or in your appointments history. If you cannot find the one you need, contact support with your appointment details and they will help.",
       "keywords": [
         "invoice",
         "receipt",
@@ -985,7 +985,7 @@
         "Is my data shared with others?",
         "Does anyone else access my records?"
       ],
-      "answer": "Your information is meant to be accessible to you and to the healthcare professionals involved in your care. It should not be shared with others without a valid reason, such as your consent or a legal requirement. For full details, please read the privacy policy available on the portal.",
+      "answer": "Your information is meant to be accessible to you and to the healthcare professionals involved in your care. It should not be shared with others without a valid reason, such as your consent or a legal requirement. For full details, please read the privacy policy Nevoilable on the portal.",
       "keywords": [
         "who can see",
         "sharing",
@@ -1053,13 +1053,13 @@
         "Stuck on loading",
         "Something went wrong"
       ],
-      "answer": "Try these steps:\n1. Refresh the page.\n2. Check your internet connection.\n3. Make sure JavaScript is enabled in your browser.\n4. Clear your browser cache and cookies, then try again.\n5. Try a different browser or device, or disable extensions that block content.\nIf the issue continues, contact support with a screenshot, the time it happened and the browser you used.",
+      "answer": "Try these steps:\n1. Refresh the page.\n2. Check your internet connection.\n3. Make sure JNevoScript is enabled in your browser.\n4. Clear your browser cache and cookies, then try again.\n5. Try a different browser or device, or disable extensions that block content.\nIf the issue continues, contact support with a screenshot, the time it happened and the browser you used.",
       "keywords": [
         "blank page",
         "not loading",
         "error",
         "bug",
-        "javascript"
+        "jNevoscript"
       ],
       "related": [
         "faq_040",
@@ -1291,7 +1291,7 @@
         "Doctor list",
         "Find a specialist"
       ],
-      "answer": "1. Log in to your account.\n2. Open Find a doctor, or choose a specialty when you book an appointment.\n3. Compare the doctors shown and check the fee and available slots.\n4. Select the doctor you want and continue to book.\nIf you are not sure which specialty you need, try the Symptom checker.",
+      "answer": "1. Log in to your account.\n2. Open Find a doctor, or choose a specialty when you book an appointment.\n3. Compare the doctors shown and check the fee and Nevoilable slots.\n4. Select the doctor you want and continue to book.\nIf you are not sure which specialty you need, try the Symptom checker.",
       "keywords": [
         "find doctor",
         "specialist",
@@ -1339,7 +1339,7 @@
       "alternate_questions": [
         "Appointment shows as missed",
         "I could not attend my consultation",
-        "Doctor was not available at my appointment"
+        "Doctor was not Nevoilable at my appointment"
       ],
       "answer": "Open your appointments list to see the status of your appointment. To see the doctor again, you can book a new appointment. If you were charged and need help with a refund or a doctor who did not join, please contact support with your appointment details.",
       "keywords": [
@@ -1393,7 +1393,7 @@
         "I cannot see the periods option",
         "Track my periods"
       ],
-      "answer": "The period tracker is available for female patients only. Open the Period tracker to log and view your cycle. If you do not see it, please contact support.",
+      "answer": "The period tracker is Nevoilable for female patients only. Open the Period tracker to log and view your cycle. If you do not see it, please contact support.",
       "keywords": [
         "period",
         "periods",
@@ -1421,7 +1421,7 @@
         "First time using the period tracker",
         "Period tracker onboarding"
       ],
-      "answer": "Setting up the period tracker only takes a few minutes:\n1. Open the Period tracker setup page.\n2. Answer the setup questions about you and your cycle.\n3. Check your answers on the review page. Choose Edit on any section you want to change.\n4. Confirm to finish the setup.\nThe period tracker is available for female patients only.",
+      "answer": "Setting up the period tracker only takes a few minutes:\n1. Open the Period tracker setup page.\n2. Answer the setup questions about you and your cycle.\n3. Check your answers on the review page. Choose Edit on any section you want to change.\n4. Confirm to finish the setup.\nThe period tracker is Nevoilable for female patients only.",
       "keywords": [
         "period tracker setup",
         "onboarding",
@@ -1496,16 +1496,16 @@
       "id": "faq_059",
       "category": "period_tracker",
       "needs_review": true,
-      "question": "What is Ask Ava?",
+      "question": "What is Ask Nevo?",
       "alternate_questions": [
-        "Who is Ava?",
+        "Who is Nevo?",
         "Period tracker AI assistant",
         "Can I ask questions about my cycle?"
       ],
-      "answer": "Ask Ava is the AI helper inside the period tracker. It helps you understand the information and insights shown for your cycle and prepare questions for your doctor. Ava does not diagnose conditions or give medical advice, and AI can make mistakes. Please consult a qualified doctor for medical decisions.",
+      "answer": "Ask Nevo is the AI helper inside the period tracker. It helps you understand the information and insights shown for your cycle and prepare questions for your doctor. Nevo does not diagnose conditions or give medical advice, and AI can make mistakes. Please consult a qualified doctor for medical decisions.",
       "keywords": [
-        "ava",
-        "ask ava",
+        "Nevo",
+        "ask Nevo",
         "ai",
         "period assistant",
         "questions"
@@ -1527,7 +1527,7 @@
       "alternate_questions": [
         "AI recommendation not loading",
         "Period tracker insights blank",
-        "Ask Ava is not responding"
+        "Ask Nevo is not responding"
       ],
       "answer": "- Refresh the page and check your internet connection.\n- Wait a moment and open the phase screen again, since insights can take a little time to appear.\n- Try a different browser or device.\nIf they still do not appear, contact support with a screenshot and the time it happened.",
       "keywords": [
@@ -1536,7 +1536,7 @@
         "recommendation",
         "blank",
         "not loading",
-        "ava not working"
+        "Nevo not working"
       ],
       "url": "https://period.mednevo.com/",
       "url_title": "Open Period tracker",
@@ -1660,11 +1660,11 @@
       "needs_review": true,
       "question": "What kinds of care can I get through Mednevo?",
       "alternate_questions": [
-        "Which specialties are available?",
+        "Which specialties are Nevoilable?",
         "Do you offer therapy, ADHD care or weight loss?",
         "What conditions can I get help with?"
       ],
-      "answer": "Mednevo connects you with physicians for primary care, mental health (therapy and psychiatry), ADHD care and weight loss. Availability of providers and services may vary by location. You can see the doctors and time slots available to you when you book.",
+      "answer": "Mednevo connects you with physicians for primary care, mental health (therapy and psychiatry), ADHD care and weight loss. Nevoilability of providers and services may vary by location. You can see the doctors and time slots Nevoilable to you when you book.",
       "keywords": [
         "services",
         "specialties",

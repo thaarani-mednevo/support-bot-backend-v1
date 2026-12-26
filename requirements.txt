@@ -7,3 +7,5 @@ vosk>=0.3.45
 numpy>=1.26
 av>=14
 edge-tts>=7.0
+daphne>=4.1
+uvicorn[standard]>=0.30
