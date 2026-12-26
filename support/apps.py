@@ -1,3 +1,4 @@
+import logging
 import os
 import sys
 import threading
@@ -9,40 +10,35 @@ class SupportConfig(AppConfig):
     name = "support"
 
     def ready(self):
-        # Load the Whisper model in the background, so the first voice message is not slow.
-        # Only in the process that serves requests (runserver child or gunicorn).
+        # Load the voice models in the background, so the first voice message is not slow.
+        # Only in the process that serves requests (runserver child, gunicorn or uvicorn).
         argv0 = os.path.basename(sys.argv[0])
         dev_server = argv0 == "manage.py" and "runserver" in sys.argv and os.environ.get("RUN_MAIN") == "true"
-        if dev_server or "gunicorn" in argv0:
+        if dev_server or "gunicorn" in argv0 or "uvicorn" in argv0:
             threading.Thread(target=self._warm_up, daemon=True).start()
 
     @staticmethod
     def _warm_up():
-        import logging
-
         log = logging.getLogger(__name__)
-        try:
-            import numpy as np
 
+        # each loader runs on its own, so one missing model does not stop the others
+        try:
             from . import voice
 
-            from django.conf import settings
-            from vosk import KaldiRecognizer
-
-            rec = KaldiRecognizer(voice.get_vosk(), voice.SAMPLE_RATE)
-            sample = voice.decode_audio(str(settings.BASE_DIR / "test.wav"))
-            rec.AcceptWaveform((sample * 32767).astype("int16").tobytes())
-            rec.FinalResult()
+            for name in ("get_vosk", "get_piper", "get_model", "get_live_model"):
+                try:
+                    getattr(voice, name)()
+                except Exception:
+                    log.warning("voice warm-up: %s failed", name)
             log.warning("voice models ready")
-            voice.get_piper()
-        except Exception as exc:
+        except Exception:
             log.exception("voice warm-up failed")  # start-up only, no patient data
-        try:
-            from . import voice
 
-            voice.get_model()
-            voice.get_live_model()
-            voice.get_vosk()
-            voice.get_piper()
-        except Exception:  # the package or the model is missing: voice just stays slow or off
-            pass
+        # make the FAQ voices now, so a fresh clone does not need a manual command
+        try:
+            from django.core.management import call_command
+
+            call_command("pregenerate_tts")
+            log.warning("FAQ voices ready")
+        except Exception:
+            log.exception("FAQ voice generation failed")
