@@ -34,11 +34,3 @@ class SupportConfig(AppConfig):
         except Exception:
             log.exception("voice warm-up failed")  # start-up only, no patient data
 
-        # make the FAQ voices now, so a fresh clone does not need a manual command
-        try:
-            from django.core.management import call_command
-
-            call_command("pregenerate_tts")
-            log.warning("FAQ voices ready")
-        except Exception:
-            log.exception("FAQ voice generation failed")
